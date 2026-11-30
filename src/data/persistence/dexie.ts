@@ -15,6 +15,9 @@ import type {
   LectureEvent,
   Habit,
   HabitEntry,
+  FocusSession,
+  FocusCategory,
+  FocusTimer,
   SlideAnnotations,
 } from '@core/model/types';
 import type { Change, RecordOf } from '../store/store';
@@ -34,6 +37,9 @@ class RemCraftDatabase extends Dexie {
   lectureEvents!: Table<LectureEvent, string>;
   habits!: Table<Habit, string>;
   habitEntries!: Table<HabitEntry, string>;
+  focusSessions!: Table<FocusSession, string>;
+  focusCategories!: Table<FocusCategory, string>;
+  focusTimers!: Table<FocusTimer, string>;
   outbox!: Table<OutboxEntry, string>;
   meta!: Table<{ key: string; value: unknown }, string>;
   files!: Table<StoredFile, string>;
@@ -57,6 +63,8 @@ class RemCraftDatabase extends Dexie {
     this.version(2).stores({ annotations: 'id', lectures: 'id', lectureEvents: 'id' });
     // Version 3: habits.
     this.version(3).stores({ habits: 'id', habitEntries: 'id, habitId' });
+    // Version 4: focus timer.
+    this.version(4).stores({ focusSessions: 'id', focusCategories: 'id', focusTimers: 'id' });
   }
 }
 
@@ -72,6 +80,9 @@ const COLLECTIONS: readonly CollectionName[] = [
   'lectureEvents',
   'habits',
   'habitEntries',
+  'focusSessions',
+  'focusCategories',
+  'focusTimers',
 ];
 
 /** IndexedDB-backed {@link PersistenceAdapter}. */

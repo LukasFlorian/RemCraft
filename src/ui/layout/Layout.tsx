@@ -19,6 +19,15 @@ import { FileDropLayer } from '../import/fileDrop';
 import { feature } from '../app/channel';
 import { t } from '@core/i18n';
 import { LanguageSync } from '../app/LanguageSync';
+import { FocusBar } from '../focus/FocusBar';
+import type { BarEdge } from '../focus/FocusBar';
+import { useFocusTicker, useFocusTimer } from '../focus/useFocus';
+
+/** Runs the focus timer in the background (finishes phases, rings). */
+function FocusTicker(): null {
+  useFocusTicker();
+  return null;
+}
 
 /** The application layout. */
 export function Layout(): ReactNode {
@@ -28,6 +37,10 @@ export function Layout(): ReactNode {
   const modals = useModals();
   const [collapsed, setCollapsed] = useLocalState('sidebar.collapsed', false);
   const [mobileOpen, setMobileOpen] = useLocalState('sidebar.mobileOpen', false);
+  // Focus status bar: screen edge per device.
+  const [barEdge, setBarEdge] = useLocalState<BarEdge>('focus.barEdge', 'bottom');
+  const focusTimer = useFocusTimer();
+  const showBar = feature('focus') && Boolean(focusTimer);
 
   // Close the mobile drawer on navigation.
   useEffect(() => setMobileOpen(false), [location.pathname, setMobileOpen]);
@@ -78,32 +91,36 @@ export function Layout(): ReactNode {
   });
 
   return (
-    <div
-      className={`app-shell${collapsed ? ' sidebar-collapsed' : ''}${mobileOpen ? ' sidebar-open' : ''}`}
-    >
-      <Sidebar
-        onCollapse={() => (window.innerWidth <= 860 ? setMobileOpen(false) : setCollapsed(true))}
-        onNavigate={() => setMobileOpen(false)}
-      />
-      {mobileOpen && <div className="sidebar-scrim" onClick={() => setMobileOpen(false)} />}
-      {feature('fileDrop') && <FileDropLayer />}
-      <LanguageSync />
-      <main className="main">
-        {
-          <button
-            className={`icon-btn floating-menu-btn${collapsed ? '' : ' mobile-only'}`}
-            onClick={() => (window.innerWidth <= 860 ? setMobileOpen(true) : setCollapsed(false))}
-            aria-label={t('Show sidebar')}
-          >
-            <MenuIcon size={18} />
-          </button>
-        }
-        <Outlet />
-      </main>
-      <CaretPopup />
-      <EditToolbar />
-      <GlobalModals />
-      <WhatsNew />
+    <div className={`focus-frame${showBar ? ` has-bar bar-${barEdge}` : ''}`}>
+      {feature('focus') && <FocusTicker />}
+      {showBar && <FocusBar edge={barEdge} onEdge={setBarEdge} />}
+      <div
+        className={`app-shell${collapsed ? ' sidebar-collapsed' : ''}${mobileOpen ? ' sidebar-open' : ''}`}
+      >
+        <Sidebar
+          onCollapse={() => (window.innerWidth <= 860 ? setMobileOpen(false) : setCollapsed(true))}
+          onNavigate={() => setMobileOpen(false)}
+        />
+        {mobileOpen && <div className="sidebar-scrim" onClick={() => setMobileOpen(false)} />}
+        {feature('fileDrop') && <FileDropLayer />}
+        <LanguageSync />
+        <main className="main">
+          {
+            <button
+              className={`icon-btn floating-menu-btn${collapsed ? '' : ' mobile-only'}`}
+              onClick={() => (window.innerWidth <= 860 ? setMobileOpen(true) : setCollapsed(false))}
+              aria-label={t('Show sidebar')}
+            >
+              <MenuIcon size={18} />
+            </button>
+          }
+          <Outlet />
+        </main>
+        <CaretPopup />
+        <EditToolbar />
+        <GlobalModals />
+        <WhatsNew />
+      </div>
     </div>
   );
 }

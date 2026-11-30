@@ -41,6 +41,13 @@ export const FEATURES = {
       'Simply drag PDFs, cards (.cards.json), Markdown, CSV, shares, images and other files into the sidebar, onto folders, documents or an open lecture.',
     ),
   },
+  focus: {
+    status: 'beta',
+    title: t('Focus timer'),
+    description: t(
+      'Pomodoro routines with breaks, alarm, categories, a timeline and statistics. A running session shows as a status bar you can drag to any screen edge.',
+    ),
+  },
 } satisfies Record<string, FeatureInfo>;
 
 /** Name of a flagged feature. */

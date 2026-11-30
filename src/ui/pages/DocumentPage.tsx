@@ -19,6 +19,7 @@ import {
   Redo2,
   Share2,
   Star,
+  Target,
   Undo2,
 } from 'lucide-react';
 import type { RemId } from '@core/model/types';
@@ -47,6 +48,8 @@ import { useRemTitle } from '../hooks/useRemTitle';
 import { PriorityBadge, useRemMenu } from './remMenu';
 import { fileDropAttr } from '../import/fileDrop';
 import { feature } from '../app/channel';
+import { useFocusTimer } from '../focus/useFocus';
+import { unlockAudio } from '../focus/alarm';
 import { t, tn } from '@core/i18n';
 
 /** The document page. */
@@ -158,6 +161,8 @@ function DocumentView({ remId }: { remId: RemId }): ReactNode {
   const controller = useController();
   const remMenu = useRemMenu();
   const modals = useModals();
+  const toast = useToast();
+  const focusTimer = useFocusTimer();
   const now = useNow();
   const rem = useRem(remId)!;
   const due = useSelector((s) => selectDueCounts(s, now).get(remId) ?? 0);
@@ -257,6 +262,23 @@ function DocumentView({ remId }: { remId: RemId }): ReactNode {
             </button>
           </div>
         }
+        {feature('focus') && (
+          <button
+            className={`icon-btn${focusTimer?.remId === remId ? ' active' : ''}`}
+            title={t('Focus on this document')}
+            aria-label={t('Focus on this document')}
+            onClick={() => {
+              if (focusTimer) app.focus.updateTimer({ remId });
+              else {
+                unlockAudio();
+                app.focus.start({ remId });
+              }
+              toast(t('Focus session linked to this document'));
+            }}
+          >
+            <Target size={17} />
+          </button>
+        )}
         <button
           className="icon-btn"
           title={t('Undo (⌘Z)')}

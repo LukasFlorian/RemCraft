@@ -15,6 +15,8 @@ export interface HabitData {
   entries: ReadonlyMap<DayKey, HabitEntry>;
   /** Flashcard reviews per day (only used by `flashcards` habits). */
   reviews?: ReadonlyMap<DayKey, number>;
+  /** Focus minutes per day (only used by `focus` habits). */
+  focusMinutes?: ReadonlyMap<DayKey, number>;
   /** Today (days after it are never done). */
   today: DayKey;
 }
@@ -34,6 +36,7 @@ export function entryId(habitId: string, day: DayKey): string {
  */
 export function dayValue(d: HabitData, day: DayKey): number {
   if (d.habit.tracking === 'flashcards') return d.reviews?.get(day) ?? 0;
+  if (d.habit.tracking === 'focus') return d.focusMinutes?.get(day) ?? 0;
   return d.entries.get(day)?.value ?? 0;
 }
 

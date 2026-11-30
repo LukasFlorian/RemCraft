@@ -1,0 +1,712 @@
+/* Focus timer (FocusKit-style Pomodoro) and its status bar. */
+
+/* ------------------------------------------------------------------ */
+/* Frame: the status bar takes its own space at one screen edge.       */
+/* ------------------------------------------------------------------ */
+
+.focus-frame {
+  display: flex;
+  height: 100%;
+}
+
+.focus-frame > .app-shell {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+
+.focus-frame.bar-top {
+  flex-direction: column;
+}
+
+.focus-frame.bar-bottom {
+  flex-direction: column-reverse;
+}
+
+.focus-frame.bar-right {
+  flex-direction: row-reverse;
+}
+
+/* With a bar, fixed elements of the app (mobile sidebar, bottom toolbars)
+   are placed relative to the remaining area, so the bar covers nothing. */
+.focus-frame.has-bar > .app-shell {
+  height: auto;
+  transform: translateZ(0);
+}
+
+/* ------------------------------------------------------------------ */
+/* Status bar                                                          */
+/* ------------------------------------------------------------------ */
+
+.focus-bar {
+  position: relative;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 13.5px;
+}
+
+.focus-bar.edge-top,
+.focus-bar.edge-bottom {
+  height: 44px;
+  padding: 0 8px 0 4px;
+}
+
+.focus-bar.edge-top {
+  border-bottom: 1px solid var(--border);
+}
+
+.focus-bar.edge-bottom {
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+  height: calc(44px + env(safe-area-inset-bottom));
+}
+
+.focus-bar.edge-left,
+.focus-bar.edge-right {
+  flex-direction: column;
+  width: 58px;
+  padding: 6px 0 calc(8px + env(safe-area-inset-bottom));
+}
+
+.focus-bar.edge-left {
+  border-right: 1px solid var(--border);
+}
+
+.focus-bar.edge-right {
+  border-left: 1px solid var(--border);
+}
+
+/* Progress of the phase along the inner side of the bar. */
+.focus-bar-progress {
+  position: absolute;
+  background: var(--focus-color, var(--accent));
+  transition:
+    width 0.25s linear,
+    height 0.25s linear;
+}
+
+.edge-top > .focus-bar-progress,
+.edge-bottom > .focus-bar-progress {
+  left: 0;
+  height: 2px;
+}
+
+.edge-top > .focus-bar-progress {
+  bottom: 0;
+}
+
+.edge-bottom > .focus-bar-progress {
+  top: 0;
+}
+
+.edge-left > .focus-bar-progress,
+.edge-right > .focus-bar-progress {
+  top: 0;
+  width: 2px;
+}
+
+.edge-left > .focus-bar-progress {
+  right: 0;
+}
+
+.edge-right > .focus-bar-progress {
+  left: 0;
+}
+
+.focus-bar-grip {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 30px;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-faint);
+  cursor: grab;
+  touch-action: none;
+}
+
+.edge-left .focus-bar-grip,
+.edge-right .focus-bar-grip {
+  width: 34px;
+  height: 22px;
+}
+
+.focus-bar-grip:hover,
+.focus-bar-grip:focus-visible {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.focus-bar-grip:active {
+  cursor: grabbing;
+}
+
+.focus-bar-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+  height: 100%;
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.edge-left .focus-bar-info,
+.edge-right .focus-bar-info {
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 4px;
+  height: auto;
+  padding: 6px 0;
+}
+
+.focus-bar-phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--focus-color, var(--accent));
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.edge-left .focus-bar-label,
+.edge-right .focus-bar-label {
+  display: none;
+}
+
+.focus-bar-time {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.edge-left .focus-bar-time,
+.edge-right .focus-bar-time {
+  font-size: 12.5px;
+}
+
+.focus-bar:not(.running) .focus-bar-time {
+  color: var(--text-muted);
+}
+
+.focus-bar-category {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  max-width: 180px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.focus-bar-note {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.focus-bar-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.edge-left .focus-bar-actions,
+.edge-right .focus-bar-actions {
+  flex-direction: column;
+  margin-top: auto;
+}
+
+.focus-bar-adjust {
+  width: auto;
+  padding: 0 8px;
+  font-weight: 600;
+  font-size: 12.5px;
+}
+
+.focus-bar-alarm {
+  color: var(--danger);
+  animation: focus-shake 0.6s ease-in-out infinite;
+}
+
+@keyframes focus-shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+
+/* Where the bar lands while it is dragged. */
+.focus-bar-drop {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  background: var(--accent-soft);
+  border: 2px dashed var(--accent);
+  border-radius: 10px;
+}
+
+.focus-bar-drop.edge-top {
+  top: 4px;
+  left: 4px;
+  right: 4px;
+  height: 44px;
+}
+
+.focus-bar-drop.edge-bottom {
+  bottom: 4px;
+  left: 4px;
+  right: 4px;
+  height: 44px;
+}
+
+.focus-bar-drop.edge-left {
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: 58px;
+}
+
+.focus-bar-drop.edge-right {
+  top: 4px;
+  bottom: 4px;
+  right: 4px;
+  width: 58px;
+}
+
+@media (max-width: 600px) {
+  .focus-bar-note,
+  .focus-bar-category,
+  .focus-bar-round,
+  .focus-bar-adjust {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Timer page                                                          */
+/* ------------------------------------------------------------------ */
+
+.focus-page {
+  max-width: 980px;
+}
+
+.focus-timer-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.focus-routines {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.focus-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-family: var(--font-mono);
+}
+
+.focus-chip:hover:not(:disabled) {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.focus-chip.active {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+.focus-chip:disabled:not(.active) {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.focus-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.focus-clock-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.focus-adjust {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-clock {
+  position: relative;
+  width: min(280px, 64vw);
+  aspect-ratio: 1;
+}
+
+.focus-clock svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.focus-ring-bg,
+.focus-ring {
+  fill: none;
+  stroke-width: 3.2;
+}
+
+.focus-ring-bg {
+  stroke: var(--border);
+}
+
+.focus-ring {
+  stroke: var(--focus-color, var(--accent));
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.25s linear;
+}
+
+.focus-clock-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.focus-phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--focus-color, var(--accent));
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.focus-time {
+  font-size: clamp(40px, 13vw, 64px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.focus-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.focus-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+}
+
+.focus-dot.done {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.focus-dot.current {
+  border-color: var(--accent);
+}
+
+.focus-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.focus-main-btn {
+  min-width: 140px;
+  justify-content: center;
+}
+
+.focus-what {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: min(560px, 100%);
+}
+
+.focus-what .input:first-child {
+  flex: 1 1 240px;
+}
+
+.focus-what select {
+  flex: 0 1 200px;
+}
+
+.focus-linked {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.focus-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.focus-facts .card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.focus-facts strong {
+  font-size: 20px;
+}
+
+.focus-keys {
+  text-align: center;
+  font-size: 12.5px;
+}
+
+/* Lights down: dim everything except the clock during focus. */
+.focus-timer-tab::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.82);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+
+.focus-timer-tab.lights-down::before {
+  opacity: 1;
+}
+
+.focus-timer-tab.lights-down .focus-what,
+.focus-timer-tab.lights-down .focus-controls {
+  opacity: 0.35;
+  transition: opacity 1.2s ease;
+}
+
+/* ------------------------------------------------------------------ */
+/* Timeline and statistics                                             */
+/* ------------------------------------------------------------------ */
+
+.focus-filters {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.focus-filters .segmented {
+  flex: 0 0 auto;
+}
+
+.focus-day {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.focus-day-head {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.focus-session {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 10px 10px 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.focus-session.phase-short,
+.focus-session.phase-long {
+  background: transparent;
+  border-style: dashed;
+}
+
+.focus-session-bar {
+  align-self: stretch;
+  width: 4px;
+  margin: -10px 0;
+  flex-shrink: 0;
+}
+
+.focus-session-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.focus-session-edit {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.focus-session-edit select {
+  flex: 0 1 180px;
+}
+
+.focus-session-edit input {
+  flex: 1 1 200px;
+}
+
+.focus-add {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.focus-period {
+  justify-content: center;
+  gap: 10px;
+}
+
+.focus-chart-title {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.focus-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+
+.focus-cat-row {
+  display: grid;
+  grid-template-columns: 12px 1fr auto auto;
+  align-items: center;
+  gap: 4px 10px;
+  margin-bottom: 10px;
+}
+
+.focus-cat-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.focus-cat-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.focus-cat-bar {
+  grid-column: 2 / -1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-hover);
+  overflow: hidden;
+}
+
+.focus-cat-bar > div {
+  height: 100%;
+  border-radius: 3px;
+}
+
+.focus-settings-row {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.focus-settings-row .input {
+  flex: 1 1 160px;
+}
+
+.focus-color-select {
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.focus-num .input {
+  width: 90px;
+}
+
+.focus-page .input-sm,
+.focus-settings .input-sm {
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+.focus-filters > select.input {
+  width: auto;
+  flex: 0 1 240px;
+}
+
+.focus-filters .segmented button {
+  white-space: nowrap;
+}
+
+.focus-session-meta {
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.focus-session > .icon-btn {
+  margin-top: -4px;
+}
+
+.focus-settings select.input {
+  width: auto;
+}

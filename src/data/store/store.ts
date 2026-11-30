@@ -81,6 +81,9 @@ export const COLLECTION_NAMES: readonly CollectionName[] = [
   'lectureEvents',
   'habits',
   'habitEntries',
+  'focusSessions',
+  'focusCategories',
+  'focusTimers',
 ];
 
 /** Key of a record inside a transaction. */
@@ -165,6 +168,9 @@ export class Store implements RemGraph {
     lectureEvents: new Map(),
     habits: new Map(),
     habitEntries: new Map(),
+    focusSessions: new Map(),
+    focusCategories: new Map(),
+    focusTimers: new Map(),
   };
   /** Per-collection change counters (for memoisation). */
   private readonly versions: Record<CollectionName, number> = {
@@ -179,6 +185,9 @@ export class Store implements RemGraph {
     lectureEvents: 0,
     habits: 0,
     habitEntries: 0,
+    focusSessions: 0,
+    focusCategories: 0,
+    focusTimers: 0,
   };
   /** Global change counter (the React snapshot). */
   private globalVersion = 0;

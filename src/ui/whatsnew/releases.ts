@@ -22,6 +22,14 @@ export interface Release {
 /** All releases, newest first. */
 export const RELEASES: Release[] = [
   {
+    id: '2026-11-30a',
+    title: t('Exact highlights on slides'),
+    items: [
+      t('Lecture: highlights and selections of slide text now sit exactly on the text.'),
+      t('Documents: the collapse arrow no longer overlaps the bullet.'),
+    ],
+  },
+  {
     id: '2026-11-19b',
     title: t('English or German, edit cards in the lecture'),
     items: [

@@ -8,6 +8,7 @@
 import { compareOrder, orderBetween } from '@core/model/ordering';
 import type { Habit, HabitEntry } from '@core/model/types';
 import { dayKey } from '@core/habits/days';
+import { secondsPerDay } from '@core/focus/focus';
 import type { DayKey } from '@core/habits/days';
 import { dayValue, entryId, isDone } from '@core/habits/habits';
 import type { HabitData } from '@core/habits/habits';
@@ -86,6 +87,17 @@ export function selectReviewsPerDay(store: Store): Map<DayKey, number> {
   });
 }
 
+/** Focus minutes per local day (for `focus` habits). */
+export function selectFocusMinutesPerDay(store: Store): Map<DayKey, number> {
+  return store.memo('focusMinutesPerDay', [store.collectionVersion('focusSessions')], () => {
+    const out = new Map<DayKey, number>();
+    for (const [day, secs] of secondsPerDay(store.all('focusSessions'))) {
+      out.set(day, Math.round(secs / 60));
+    }
+    return out;
+  });
+}
+
 /**
  * Everything the habit logic needs about one habit.
  *
@@ -101,11 +113,13 @@ export function selectHabitData(store: Store, habit: Habit, today: DayKey): Habi
       store.collectionVersion('habits'),
       store.collectionVersion('habitEntries'),
       habit.tracking === 'flashcards' ? store.collectionVersion('logs') : 0,
+      habit.tracking === 'focus' ? store.collectionVersion('focusSessions') : 0,
     ],
     () => ({
       habit,
       entries: selectEntryIndex(store).get(habit.id) ?? new Map(),
       reviews: habit.tracking === 'flashcards' ? selectReviewsPerDay(store) : undefined,
+      focusMinutes: habit.tracking === 'focus' ? selectFocusMinutesPerDay(store) : undefined,
       today,
     }),
   );

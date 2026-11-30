@@ -386,7 +386,7 @@ function ChecklistRow({ habit, handle }: { habit: Habit; handle: HandleApi }): R
           key={d}
           className="habit-day-tile"
           aria-label={`${habit.name} ${d}`}
-          disabled={d < habit.startDay || habit.tracking === 'flashcards'}
+          disabled={d < habit.startDay || habit.tracking === 'flashcards' || habit.tracking === 'focus'}
           onClick={() => void record(data, d)}
           style={{
             background: isDone(data, d)

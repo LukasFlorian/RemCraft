@@ -292,6 +292,29 @@ function TextLayer({
     x: number;
     y: number;
   } | null>(null);
+  // Stretch every run so its rendered text spans exactly the PDF run's width
+  // (the browser font differs from the slide's font). Without this, selection
+  // and highlight rectangles drift away from the visible text.
+  useLayoutEffect(() => {
+    const layer = ref.current;
+    if (!layer) return;
+    const fitRuns = (): void => {
+      const width = layer.clientWidth;
+      if (!width) return;
+      layer.querySelectorAll<HTMLSpanElement>(':scope > span').forEach((span, i) => {
+        const item = items[i];
+        if (!item) return;
+        span.style.transform = '';
+        const natural = span.offsetWidth;
+        const target = (item.x1 - item.x0) * width;
+        if (natural > 0 && target > 0) span.style.transform = `scaleX(${target / natural})`;
+      });
+    };
+    fitRuns();
+    const ro = new ResizeObserver(fitRuns);
+    ro.observe(layer);
+    return () => ro.disconnect();
+  }, [items]);
   return (
     <div
       ref={ref}
@@ -327,10 +350,10 @@ function TextLayer({
           key={i}
           style={{
             left: `${t.x0 * 100}%`,
-            top: `${t.y0 * 100}%`,
-            width: `${(t.x1 - t.x0) * 100}%`,
-            height: `${(t.y1 - t.y0) * 100}%`,
-            fontSize: `calc(${(t.y1 - t.y0) * 100}cqh * 0.9)`,
+            // The run box ends at the baseline; shift the line box down a
+            // little so the glyphs (and descenders) sit where the slide's do.
+            top: `${(t.y0 + (t.y1 - t.y0) * 0.12) * 100}%`,
+            fontSize: `${(t.y1 - t.y0) * 100}cqh`,
           }}
         >
           {t.str}

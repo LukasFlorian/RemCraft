@@ -97,7 +97,7 @@ export function CheckButton({
   const value = dayValue(data, day);
   const quit = habit.kind === 'quit';
   const slipped = quit && value > 0;
-  const automatic = habit.tracking === 'flashcards';
+  const automatic = habit.tracking === 'flashcards' || habit.tracking === 'focus';
   const label = quit
     ? slipped
       ? t('Remove relapse')

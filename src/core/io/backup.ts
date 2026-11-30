@@ -28,6 +28,9 @@ export const COLLECTIONS: readonly CollectionName[] = [
   'lectureEvents',
   'habits',
   'habitEntries',
+  'focusSessions',
+  'focusCategories',
+  'focusTimers',
 ];
 
 /**
