@@ -13,6 +13,7 @@ import {
   Clock,
   Copy,
   Eye,
+  FileText,
   EyeOff,
   Flag,
   FolderInput,
@@ -31,6 +32,9 @@ import { addDays, dayKey, weekday } from '@core/habits/days';
 import type { Task, TaskField, TaskPriority, TaskProject } from '@core/model/types';
 import { isDone, moveItem, orderedItems, priorityColor } from '@core/tasks/tasks';
 import { selectTaskSettings } from '@data/services/tasks';
+import { selectFocusPerTask, selectTimer } from '@data/services/focus';
+import { toPlainText } from '@core/richtext/ops';
+import { useNavigate } from 'react-router';
 import { useApp, useSelector } from '../app/context';
 import { feature } from '../app/channel';
 import { Menu } from '../components/Menu';
@@ -117,9 +121,18 @@ export function TaskItem({
   const app = useApp();
   const [menu, setMenu] = useState<{ x: number; y: number } | HTMLElement | null>(null);
   const [dropOver, setDropOver] = useState(false);
+  const navigate = useNavigate();
   const done = isDone(task);
   const project = projects.get(task.projectId);
   const show = (f: TaskField): boolean => fields.includes(f);
+  // Links to RemCraft and the focus time spent on the task.
+  const focusing = useSelector((s) => selectTimer(s)?.taskId === task.id);
+  const focused = useSelector((s) => selectFocusPerTask(s).get(task.id));
+  const linked = useSelector((s) =>
+    (task.links ?? [])
+      .map((l) => (l.remId ? s.get(l.remId) : undefined))
+      .filter((r) => r !== undefined),
+  );
 
   const dragProps = draggable
     ? {
@@ -202,6 +215,30 @@ export function TaskItem({
               <span key={l} className="task-label">
                 <Tag size={11} /> {l}
               </span>
+            ))}
+          {show('links') && focusing && (
+            <span className="task-focusing">
+              <Target size={12} /> {t('In focus')}
+            </span>
+          )}
+          {show('links') && focused && focused.seconds >= 60 && (
+            <span title={t('Focused time')}>
+              <Target size={12} /> {formatMinutes(Math.round(focused.seconds / 60))}
+              {task.duration ? ` / ${formatMinutes(task.duration)}` : ''}
+            </span>
+          )}
+          {show('links') &&
+            linked.map((r) => (
+              <button
+                key={r.id}
+                className="task-link"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/rem/${r.id}`);
+                }}
+              >
+                <FileText size={11} /> {toPlainText(r.text) || t('Untitled')}
+              </button>
             ))}
           {show('project') && project && (
             <span className="task-project">
@@ -327,7 +364,7 @@ function TaskMenu({
                 icon: <Target size={15} />,
                 onSelect: () => {
                   unlockAudio();
-                  app.focus.start({ note: task.content });
+                  app.focus.startTask(task.id);
                   toast(t('Focus started'));
                 },
               },

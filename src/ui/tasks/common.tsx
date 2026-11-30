@@ -5,7 +5,7 @@
 import type { ReactNode } from 'react';
 import { addDays, daysBetween, dayDate } from '@core/habits/days';
 import type { DayKey } from '@core/habits/days';
-import type { TaskDue, TaskPriority, TaskSettings } from '@core/model/types';
+import type { TaskDue, TaskLink, TaskPriority, TaskSettings } from '@core/model/types';
 import { locale, t } from '@core/i18n';
 
 /** Event that opens the quick add dialog. */
@@ -18,6 +18,10 @@ export interface QuickAddDefaults {
   parentId?: string;
   /** Date phrase put into the input, e.g. "today". */
   date?: DayKey;
+  /** Text put into the input (e.g. "Add as task" from a Rem). */
+  content?: string;
+  /** Links of the new task (document, exam). */
+  links?: TaskLink[];
 }
 
 /**

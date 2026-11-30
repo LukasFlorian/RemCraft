@@ -67,6 +67,20 @@ export function TasksSection(): ReactNode {
           </label>
         </div>
       </Field>
+      <Field label={t('Other apps in TaskCraft')}>
+        <div className="col" style={{ gap: 10 }}>
+          <Switch
+            checked={s.examsInUpcoming !== false}
+            onChange={(v) => app.tasks.updateSettings({ examsInUpcoming: v })}
+            label={t('Show exams on their day in Upcoming')}
+          />
+          <p className="faint" style={{ margin: 0 }}>
+            {t(
+              'The agenda of Today (study, habits, exams, summary) is customised on the Today page.',
+            )}
+          </p>
+        </div>
+      </Field>
       <Field label={t('Names of the priorities')} hint={t('Empty: “Priority 1” … “Priority 4”.')}>
         <div className="priority-names">
           {([1, 2, 3, 4] as TaskPriority[]).map((p) => (
@@ -98,6 +112,12 @@ export function TasksSection(): ReactNode {
             onClick={() => app.tasks.updateSettings({ taskMenu: undefined })}
           >
             {t('Reset the task menu')}
+          </button>
+          <button
+            className="btn btn-sm"
+            onClick={() => app.tasks.updateSettings({ agenda: undefined })}
+          >
+            {t('Reset the agenda')}
           </button>
           <button
             className="btn btn-sm"

@@ -12,7 +12,7 @@ import { useNavigate } from 'react-router';
 import { Archive, BarChart3, GripVertical, LayoutGrid, List, ListChecks, Plus } from 'lucide-react';
 import type { Habit } from '@core/model/types';
 import { addDays, weekday } from '@core/habits/days';
-import { isDone, streaks, streakUnit } from '@core/habits/habits';
+import { isAutomatic, isDone, streaks, streakUnit } from '@core/habits/habits';
 import { selectHabits } from '@data/services/habits';
 import { useApp, useSelector } from '../app/context';
 import { useLocalState } from '../hooks/useLocalState';
@@ -386,7 +386,7 @@ function ChecklistRow({ habit, handle }: { habit: Habit; handle: HandleApi }): R
           key={d}
           className="habit-day-tile"
           aria-label={`${habit.name} ${d}`}
-          disabled={d < habit.startDay || habit.tracking === 'flashcards' || habit.tracking === 'focus'}
+          disabled={d < habit.startDay || isAutomatic(habit)}
           onClick={() => void record(data, d)}
           style={{
             background: isDone(data, d)

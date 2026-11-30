@@ -10,7 +10,9 @@ import { dayKey } from '@core/habits/days';
 import { newId } from '@core/util/ids';
 import { defaultHabit, HABIT_COLORS } from '@data/services/habits';
 import type { HabitInput } from '@data/services/habits';
-import { useApp } from '../app/context';
+import { selectFocusCategories } from '@data/services/focus';
+import { selectProjects } from '@data/services/tasks';
+import { useApp, useSelector } from '../app/context';
 import { feature } from '../app/channel';
 import { Field } from '../components/Controls';
 import { Modal } from '../components/Modal';
@@ -51,6 +53,11 @@ const TRACKING: { id: HabitTracking; label: string; hint: string }[] = [
     label: tr('Focus time'),
     hint: tr('Done automatically when the focus timer counts that many minutes on the day.'),
   },
+  {
+    id: 'tasks',
+    label: tr('Tasks'),
+    hint: tr('Done automatically when you complete that many TaskCraft tasks on the day.'),
+  },
 ];
 
 /**
@@ -75,6 +82,8 @@ export function HabitEditor({
   const set = (patch: Partial<HabitInput>): void => setH((prev) => ({ ...prev, ...patch }));
   const quit = h.kind === 'quit';
   const tracking = quit ? 'check' : h.tracking;
+  const categories = useSelector((s) => selectFocusCategories(s));
+  const projects = useSelector((s) => selectProjects(s));
 
   const save = (): void => {
     if (!h.name.trim()) {
@@ -88,6 +97,8 @@ export function HabitEditor({
       tracking,
       target: tracking === 'check' ? 1 : Math.max(0.01, Number(h.target) || 1),
       unit: tracking === 'measure' ? h.unit?.trim() || undefined : undefined,
+      focusCategoryId: tracking === 'focus' ? h.focusCategoryId : undefined,
+      taskProjectId: tracking === 'tasks' ? h.taskProjectId : undefined,
     };
     if (habit) {
       app.habits.update(habit.id, clean);
@@ -178,7 +189,11 @@ export function HabitEditor({
         {!quit && (
           <Field group label={tr('Tracking')}>
             <div className="segmented habit-tracking">
-              {TRACKING.filter((t) => t.id !== 'focus' || feature('focus')).map((t) => (
+              {TRACKING.filter(
+                (t) =>
+                  (t.id !== 'focus' || feature('focus')) &&
+                  (t.id !== 'tasks' || feature('taskcraft')),
+              ).map((t) => (
                 <button
                   key={t.id}
                   className={tracking === t.id ? 'active' : ''}
@@ -192,11 +207,13 @@ export function HabitEditor({
                             ? 50
                             : t.id === 'focus'
                               ? 60
-                            : h.target > 1
-                              ? h.target
-                              : t.id === 'count'
-                                ? 8
-                                : 1,
+                              : t.id === 'tasks'
+                                ? 3
+                                : h.target > 1
+                                  ? h.target
+                                  : t.id === 'count'
+                                    ? 8
+                                    : 1,
                     })
                   }
                 >
@@ -231,7 +248,44 @@ export function HabitEditor({
                 {tracking === 'count' && <span className="muted">{tr('times')}</span>}
                 {tracking === 'flashcards' && <span className="muted">{tr('Cards')}</span>}
                 {tracking === 'focus' && <span className="muted">{tr('Minutes')}</span>}
+                {tracking === 'tasks' && <span className="muted">{tr('Tasks')}</span>}
               </div>
+            )}
+            {tracking === 'focus' && categories.length > 0 && (
+              <label className="row" style={{ gap: 6 }}>
+                {tr('Only category')}
+                <select
+                  className="input"
+                  style={{ maxWidth: 220 }}
+                  value={h.focusCategoryId ?? ''}
+                  onChange={(e) => set({ focusCategoryId: e.target.value || undefined })}
+                >
+                  <option value="">{tr('All categories')}</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {tracking === 'tasks' && (
+              <label className="row" style={{ gap: 6 }}>
+                {tr('Only project')}
+                <select
+                  className="input"
+                  style={{ maxWidth: 220 }}
+                  value={h.taskProjectId ?? ''}
+                  onChange={(e) => set({ taskProjectId: e.target.value || undefined })}
+                >
+                  <option value="">{tr('All projects')}</option>
+                  {projects.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.inbox ? tr('Inbox') : p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
             )}
           </Field>
         )}

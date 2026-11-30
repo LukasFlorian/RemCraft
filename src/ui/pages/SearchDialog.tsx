@@ -1,10 +1,13 @@
 /**
  * Global search (⌘K): find any Rem and jump to it, or create a document.
+ * With TaskCraft, open tasks are found too (below the Rems).
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router';
-import { Plus, Search } from 'lucide-react';
+import { CircleCheck, Plus, Search } from 'lucide-react';
+import { selectOpenTasks } from '@data/services/tasks';
+import { feature } from '../app/channel';
 import { RemIcon } from '../components/RemIcon';
 import type { RemId } from '@core/model/types';
 import { useApp, useSelector } from '../app/context';
@@ -13,7 +16,7 @@ import { Modal } from '../components/Modal';
 import { searchStore } from '../hooks/search';
 import { useRemTitle } from '../hooks/useRemTitle';
 import { RichTextView } from '../richtext/RichTextView';
-import { parseSearchQuery } from '@core/search/search';
+import { fold, parseSearchQuery } from '@core/search/search';
 import { findMatches, snippet } from '@core/search/highlight';
 import { toPlainText } from '@core/richtext/ops';
 import { useTextHighlight } from '../hooks/useTextHighlight';
@@ -38,7 +41,22 @@ export function SearchDialog({ onClose }: { onClose: () => void }): ReactNode {
   const ids = hits ? hits.map((h) => h.remId) : recent.map((r) => r.id);
   // Words to highlight in the results (not #tags or is: filters).
   const terms = useMemo(() => parseSearchQuery(query).terms, [query]);
-  const total = ids.length + (query.trim() ? 1 : 0);
+  // Open tasks whose title or description contains every word.
+  const taskHits = useSelector((s) => {
+    if (!feature('taskcraft') || terms.length === 0) return [];
+    const words = terms.map(fold);
+    return selectOpenTasks(s)
+      .filter((x) => {
+        const hay = fold(`${x.content} ${x.description ?? ''}`);
+        return words.every((w) => hay.includes(w));
+      })
+      .slice(0, 8);
+  });
+  const total = ids.length + taskHits.length + (query.trim() ? 1 : 0);
+  const openTask = (id: string): void => {
+    navigate(`/tasks/today?task=${id}`);
+    onClose();
+  };
   useEffect(() => setIndex(0), [query]);
 
   /** Opens a Rem (documents directly, other Rems inside their document). */
@@ -76,6 +94,8 @@ export function SearchDialog({ onClose }: { onClose: () => void }): ReactNode {
             } else if (e.key === 'Enter') {
               e.preventDefault();
               if (index < ids.length) open(ids[index]!);
+              else if (index < ids.length + taskHits.length)
+                openTask(taskHits[index - ids.length]!.id);
               else if (query.trim()) create();
             }
           }}
@@ -108,10 +128,23 @@ export function SearchDialog({ onClose }: { onClose: () => void }): ReactNode {
             onOpen={() => open(id)}
           />
         ))}
+        {taskHits.length > 0 && <div className="menu-label">{t('Tasks')}</div>}
+        {taskHits.map((x, i) => (
+          <button
+            key={x.id}
+            className={`menu-item${index === ids.length + i ? ' active' : ''}`}
+            data-testid="search-task"
+            onMouseEnter={() => setIndex(ids.length + i)}
+            onClick={() => openTask(x.id)}
+          >
+            <CircleCheck size={16} className="faint" />
+            <span className="ellipsis">{x.content}</span>
+          </button>
+        ))}
         {query.trim() && (
           <button
-            className={`menu-item${index === ids.length ? ' active' : ''}`}
-            onMouseEnter={() => setIndex(ids.length)}
+            className={`menu-item${index === ids.length + taskHits.length ? ' active' : ''}`}
+            onMouseEnter={() => setIndex(ids.length + taskHits.length)}
             onClick={create}
           >
             <Plus size={16} /> {t('Create document “')}

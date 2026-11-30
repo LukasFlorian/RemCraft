@@ -8,6 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import {
+  ListTodo,
   BellOff,
   ChevronLeft,
   ChevronRight,
@@ -54,6 +55,7 @@ import { useHotkeys } from '../hooks/useHotkeys';
 import { useLocalState } from '../hooks/useLocalState';
 import { requestNotifications, unlockAudio } from './alarm';
 import { FocusSettingsDialog } from './FocusSettings';
+import { FocusTaskChip, FocusTaskSelect } from './FocusTask';
 import { clockText, phaseName, silence, useClock, useFocusTimer, useRinging } from './useFocus';
 import { locale, t, tn } from '@core/i18n';
 
@@ -146,6 +148,7 @@ function TimerTab(): ReactNode {
   const routines = allRoutines(settings.routines);
   const [stopwatch, setStopwatch] = useLocalState('focus.stopwatch', false);
   const [draftNote, setDraftNote] = useState('');
+  const [draftTask, setDraftTask] = useState<string | undefined>(undefined);
   const [draftCategory, setDraftCategory] = useState<string | undefined>(
     settings.defaultCategoryId,
   );
@@ -181,8 +184,10 @@ function TimerTab(): ReactNode {
       mode: stopwatch ? 'stopwatch' : 'pomodoro',
       categoryId: draftCategory,
       note: draftNote.trim() || undefined,
+      taskId: draftTask,
     });
     setDraftNote('');
+    setDraftTask(undefined);
   };
   const toggle = (): void => {
     silence();
@@ -408,7 +413,20 @@ function TimerTab(): ReactNode {
             ))}
             <option value="__new">{t('New category…')}</option>
           </select>
+          {!timer?.taskId && (
+            <FocusTaskSelect
+              value={timer ? timer.taskId : draftTask}
+              onChange={(taskId, content) => {
+                if (timer) app.focus.updateTimer({ taskId, ...(content ? { note: content } : {}) });
+                else {
+                  setDraftTask(taskId);
+                  if (content) setDraftNote(content);
+                }
+              }}
+            />
+          )}
         </div>
+        {timer?.taskId && <FocusTaskChip taskId={timer.taskId} />}
         {linked && (
           <div className="focus-linked">
             <button className="btn btn-sm btn-ghost" onClick={() => navigate(`/rem/${linked.id}`)}>
@@ -604,6 +622,7 @@ function TimelineTab(): ReactNode {
                       <span className="muted">{phaseName(s.phase)}</span>
                       {!s.completed && <span className="badge">{t('stopped early')}</span>}
                       {s.remId && <RemLink id={s.remId} />}
+                      {s.taskId && <TaskLink id={s.taskId} />}
                       {cards > 0 && (
                         <span className="badge">
                           {tn('{n} card reviewed', '{n} cards reviewed', cards)}
@@ -983,6 +1002,21 @@ function RemLink({ id }: { id: string }): ReactNode {
   return (
     <button className="btn btn-sm btn-ghost focus-remlink" onClick={() => navigate(`/rem/${id}`)}>
       <FileText size={13} /> {toPlainText(rem.text) || t('Untitled')}
+    </button>
+  );
+}
+
+/** Link to the TaskCraft task of a session. */
+function TaskLink({ id }: { id: string }): ReactNode {
+  const navigate = useNavigate();
+  const task = useSelector((st) => st.getRecord('tasks', id));
+  if (!task) return null;
+  return (
+    <button
+      className="btn btn-sm btn-ghost focus-remlink"
+      onClick={() => navigate(`/tasks/today?task=${id}`)}
+    >
+      <ListTodo size={13} /> {task.content}
     </button>
   );
 }

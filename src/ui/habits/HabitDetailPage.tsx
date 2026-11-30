@@ -30,6 +30,7 @@ import {
   streaks,
   streakUnit,
   totals,
+  isAutomatic,
 } from '@core/habits/habits';
 import type { HabitData } from '@core/habits/habits';
 import { useApp, useSelector } from '../app/context';
@@ -188,10 +189,7 @@ function HabitDetail({ habit }: { habit: Habit }): ReactNode {
         <div className="habit-stats">
           <StatTile
             label={
-              habit.tracking === 'measure' ||
-              habit.tracking === 'count' ||
-              habit.tracking === 'flashcards' ||
-              habit.tracking === 'focus'
+              habit.tracking === 'measure' || habit.tracking === 'count' || isAutomatic(habit)
                 ? tr('Total')
                 : tr('Completions')
             }

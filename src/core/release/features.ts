@@ -52,7 +52,7 @@ export const FEATURES = {
     status: 'beta',
     title: t('TaskCraft'),
     description: t(
-      'A task manager inside RemCraft (switch apps at the top of the sidebar): inbox, today, projects, quick add with date recognition. Work in progress.',
+      'A task manager inside RemCraft (switch apps at the top of the sidebar): inbox, today, projects, quick add with date recognition. Today shows what to study, your habits and exams; tasks link to documents and to the focus timer. Work in progress.',
     ),
   },
 } satisfies Record<string, FeatureInfo>;

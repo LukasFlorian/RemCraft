@@ -3,6 +3,8 @@
  * practice options, editable title, the outliner (or folder contents) and
  * the references panel.
  */
+import { DocTasks } from '../tasks/DocTasks';
+import { openQuickAdd } from '../tasks/common';
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
@@ -18,6 +20,7 @@ import {
   Presentation,
   Redo2,
   Share2,
+  ListChecks,
   Star,
   Target,
   Undo2,
@@ -262,6 +265,16 @@ function DocumentView({ remId }: { remId: RemId }): ReactNode {
             </button>
           </div>
         }
+        {feature('taskcraft') && (
+          <button
+            className="icon-btn"
+            title={t('Add a task for this document')}
+            aria-label={t('Add a task for this document')}
+            onClick={() => openQuickAdd({ links: [{ remId }] })}
+          >
+            <ListChecks size={17} />
+          </button>
+        )}
         {feature('focus') && (
           <button
             className={`icon-btn${focusTimer?.remId === remId ? ' active' : ''}`}
@@ -354,6 +367,7 @@ function DocumentView({ remId }: { remId: RemId }): ReactNode {
               placeholder={rem.isFolder ? t('Folder name') : t('Untitled')}
             />
           </div>
+          <DocTasks remId={remId} dailyDate={rem.dailyDate} />
           {rem.back !== null && rem.direction !== 'none' && (
             <div className="doc-card-back">
               <RemContent rem={rem} />

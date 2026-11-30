@@ -9,10 +9,11 @@ import type {
   TaskField,
   TaskGrouping,
   TaskPriority,
+  TaskEvent,
   TaskSortKey,
   TaskViewConfig,
 } from '../model/types';
-import { addDays } from '../habits/days';
+import { addDays, dayKey } from '../habits/days';
 import type { DayKey } from '../habits/days';
 import { nextDue, parseRule } from './recurrence';
 
@@ -80,6 +81,7 @@ export function defaultViewConfig(view: string): Required<Omit<TaskViewConfig, '
       'project',
       'description',
       'subtasks',
+      'links',
     ] as TaskField[],
   };
   if (view === 'today')
@@ -264,4 +266,35 @@ export function moveItem(ids: readonly string[], id: string, beforeId: string | 
   const at = beforeId === null ? rest.length : rest.indexOf(beforeId);
   rest.splice(at < 0 ? rest.length : at, 0, id);
   return rest;
+}
+
+/**
+ * Completed tasks per local day, from the activity log: every completion
+ * counts (each occurrence of a recurring task), a later "reopen" takes the
+ * last completion of that task back.
+ *
+ * Args:
+ *   events: Activity events (any order).
+ *   projectId: Only count tasks of this project.
+ */
+export function completionsPerDay(
+  events: Iterable<TaskEvent>,
+  projectId?: string,
+): Map<DayKey, number> {
+  const sorted = [...events]
+    .filter((e) => e.type === 'completed' || e.type === 'uncompleted')
+    .sort((a, b) => a.at - b.at);
+  // Days of the completions still standing, per task.
+  // (null: a completion of another project, kept so "reopen" pops the right one).
+  const open = new Map<string, (DayKey | null)[]>();
+  for (const e of sorted) {
+    const list = open.get(e.taskId) ?? [];
+    if (e.type === 'completed')
+      list.push(!projectId || e.projectId === projectId ? dayKey(e.at) : null);
+    else list.pop();
+    open.set(e.taskId, list);
+  }
+  const out = new Map<DayKey, number>();
+  for (const days of open.values()) for (const d of days) if (d) out.set(d, (out.get(d) ?? 0) + 1);
+  return out;
 }

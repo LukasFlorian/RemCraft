@@ -27,6 +27,33 @@ import { newId } from '@core/util/ids';
 import { selectSettings } from '../selectors';
 import type { Store } from '../store/store';
 
+/** Focused time of one task. */
+export interface TaskFocus {
+  /** Counted focus seconds. */
+  seconds: number;
+  /** Number of focus sessions. */
+  sessions: number;
+  /** End of the last session. */
+  last: number;
+}
+
+/** Focused time per task (focus phases only). */
+export function selectFocusPerTask(store: Store): Map<string, TaskFocus> {
+  return store.memo('focusPerTask', [store.collectionVersion('focusSessions')], () => {
+    const out = new Map<string, TaskFocus>();
+    for (const s of store.all('focusSessions')) {
+      if (!s.taskId || s.phase !== 'focus') continue;
+      const cur = out.get(s.taskId) ?? { seconds: 0, sessions: 0, last: 0 };
+      out.set(s.taskId, {
+        seconds: cur.seconds + s.seconds,
+        sessions: cur.sessions + 1,
+        last: Math.max(cur.last, s.end),
+      });
+    }
+    return out;
+  });
+}
+
 /** Colours offered for categories. */
 export const FOCUS_COLORS = [
   '#7c83fd',
@@ -219,8 +246,36 @@ export class FocusService {
     return next.session;
   }
 
+  /**
+   * Focuses on a TaskCraft task: links the task (and its first linked Rem),
+   * uses the task as the note and picks the focus category named like the
+   * task's project, if there is one. A running timer is relinked instead of
+   * restarted.
+   *
+   * Args:
+   *   taskId: The task.
+   */
+  startTask(taskId: string): void {
+    const task = this.store.getRecord('tasks', taskId);
+    if (!task) return;
+    const project = this.store.getRecord('taskProjects', task.projectId);
+    const category = project
+      ? selectFocusCategories(this.store).find(
+          (c) => c.name.trim().toLowerCase() === project.name.trim().toLowerCase(),
+        )
+      : undefined;
+    const link = {
+      taskId,
+      note: task.content,
+      remId: task.links?.find((l) => l.remId)?.remId,
+      ...(category ? { categoryId: category.id } : {}),
+    };
+    if (selectTimer(this.store)) this.updateTimer(link);
+    else this.start(link);
+  }
+
   /** Changes what the running timer is about. */
-  updateTimer(patch: Partial<Pick<FocusTimer, 'categoryId' | 'remId' | 'note'>>): void {
+  updateTimer(patch: Partial<Pick<FocusTimer, 'categoryId' | 'remId' | 'taskId' | 'note'>>): void {
     const timer = selectTimer(this.store);
     if (timer) this.commit({ ...timer, ...patch, updatedAt: this.now() }, null);
   }
@@ -246,7 +301,7 @@ export class FocusService {
   addSession(
     start: number,
     minutes: number,
-    fields: Pick<FocusSession, 'categoryId' | 'note' | 'remId'> = {},
+    fields: Pick<FocusSession, 'categoryId' | 'note' | 'remId' | 'taskId'> = {},
   ): FocusSession {
     const seconds = Math.max(60, Math.round(minutes * 60));
     return this.store.transact((tx) =>

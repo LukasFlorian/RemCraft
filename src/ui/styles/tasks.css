@@ -736,3 +736,189 @@ mark.qa-duration {
 :root[data-app='taskcraft'] .tasks-fab {
   background: var(--accent);
 }
+
+/* Agenda of Today: study, habits, exams and the day summary. */
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.agenda-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.agenda-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-elevated, var(--bg));
+}
+
+.agenda-tile-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85em;
+}
+
+.agenda-block .tasks-group-title svg {
+  color: var(--text-muted);
+}
+
+.agenda-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid var(--border);
+  min-height: 40px;
+}
+
+.agenda-row.done .agenda-main > .ellipsis {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.agenda-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 4px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.agenda-main:hover .ellipsis {
+  color: var(--accent);
+}
+
+.agenda-icon {
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.agenda-meta {
+  flex-shrink: 0;
+  margin-left: auto;
+  font-size: 0.85em;
+}
+
+.agenda-empty {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0;
+}
+
+.agenda-customise {
+  align-self: flex-start;
+}
+
+.task-link,
+.task-focusing {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.task-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.task-focusing {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.task-detail-link {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.task-detail-link .btn {
+  min-width: 0;
+  flex: 1;
+  justify-content: flex-start;
+}
+
+.exam-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.8em;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+}
+
+@media (max-width: 520px) {
+  .agenda-meta {
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Tasks strip below a document title. */
+.doc-tasks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 2px 0 12px;
+  font-size: 0.92em;
+}
+
+.doc-tasks-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.doc-task {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.doc-task .task-check {
+  width: 16px;
+  height: 16px;
+}
+
+.doc-task-name {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.doc-task-name:hover {
+  color: var(--accent);
+}

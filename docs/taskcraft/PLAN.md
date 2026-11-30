@@ -308,7 +308,7 @@ tests green, 390 px checked, release note if user-visible (only when promoted fr
 - [ ] WP2.3 Upcoming / calendar view (S5): week grid, all-day row, month, drag to schedule, resize, Plan panel.
 - [ ] WP2.4 Table view (S6).
 - [ ] WP2.5 Filter language parser + saved filters + labels page (S10); tests against Todoist examples.
-- [ ] WP2.6 Search (S11) and ⌘K integration.
+- [ ] WP2.6 Search (S11) and ⌘K integration. _Done: ⌘K finds open tasks. Open: own search page, projects, comments._
 
 ### M3 – Comments, activity, migration (≈ 2)
 
@@ -351,10 +351,12 @@ tests green, 390 px checked, release note if user-visible (only when promoted fr
 
 ### M9 – RemCraft integration (≈ 1–2)
 
-- [ ] WP9.1 Links: task ↔ document/slide/lecture/exam pickers; backlinks in RemCraft documents.
-- [ ] WP9.2 "▶ Focus" from tasks; focus sessions credited to tasks.
-- [ ] WP9.3 Automatic tasks: daily flashcard goal, lecture follow-up, exam plan; auto-complete when reached.
-- [ ] WP9.4 Rem todos (`[]` in documents) in a "From documents" view.
+Full map of the connections (built and open): [app-integration.md](app-integration.md).
+
+- [ ] WP9.1 Links: task ↔ document/slide/lecture/exam pickers; backlinks in RemCraft documents. _Done: documents and exams (picker, row chips, tasks strip in documents, daily notes show the day's tasks, "Add as task" from Rems). Open: slide/lecture targets._
+- [x] WP9.2 "▶ Focus" from tasks; focus sessions credited to tasks.
+- [ ] WP9.3 Automatic tasks: daily flashcard goal, lecture follow-up, exam plan; auto-complete when reached. _Done as the agenda of Today (study per course from the real queue, exams, habits, day summary; configurable) instead of stored tasks. Open: lecture follow-up._
+- [x] WP9.4 Rem todos (`[]` in documents) in a "From documents" view.
 
 ### M10 – Native app (optional, separate track, ≈ 4)
 
@@ -396,3 +398,9 @@ tests green, 390 px checked, release note if user-visible (only when promoted fr
   defaults to the Todoist charcoal profile with red accent and accent-tinted active navigation.
   Settings are an overlay (`?settings=<section>` on any route, search, groups General /
   RemCraft / TaskCraft); new TaskCraft section (start page, quick add, priority names, resets).
+- 2026-11-30: Integration of the four apps (map in `app-integration.md`): focus on tasks (taskId on
+  timer/sessions, focused time per task, complete from the status bar), habits from completed
+  tasks (per project) and focus minutes per category, agenda of Today (study per course,
+  habits, exams, day summary; blocks configurable), exams in Upcoming, task ↔ document links
+  with a tasks strip in documents, "From documents" view of Rem to-dos, tasks in ⌘K.
+  Task details open via `?task=<id>` on any TaskCraft view.

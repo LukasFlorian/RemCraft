@@ -1,14 +1,17 @@
 /**
  * Task details: content, description, project/section, date (typed in
  * words, e.g. "jeden Fr 14 Uhr"), priority, labels, duration, deadline,
- * subtasks; complete and delete.
+ * subtasks, links to RemCraft documents and exams, focus (start, time
+ * spent); complete and delete.
  */
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { Check, Plus, Trash2 } from 'lucide-react';
+import { Check, FileText, GraduationCap, Link2, Plus, Target, Trash2, X } from 'lucide-react';
+import { useNavigate } from 'react-router';
 import { dayKey } from '@core/habits/days';
 import type { Task, TaskPriority } from '@core/model/types';
 import { parseQuickAdd } from '@core/tasks/quickadd';
+import { toPlainText } from '@core/richtext/ops';
 import { isDone, priorityColor } from '@core/tasks/tasks';
 import {
   selectLabels,
@@ -16,9 +19,15 @@ import {
   selectSections,
   selectTaskSettings,
 } from '@data/services/tasks';
+import { selectExams } from '@data/selectors';
+import { selectFocusPerTask, selectTimer } from '@data/services/focus';
+import { formatDuration } from '@core/focus/focus';
 import { useApp, useSelector } from '../app/context';
+import { feature } from '../app/channel';
 import { Modal } from '../components/Modal';
-import { dayLabel, priorityName } from './common';
+import { unlockAudio } from '../focus/alarm';
+import { dayLabel, formatMinutes, priorityName } from './common';
+import { LinkPicker } from './LinkPicker';
 import { t } from '@core/i18n';
 
 /** The detail dialog of one task. */
@@ -38,7 +47,17 @@ export function TaskDetail({ id, onClose }: { id: string; onClose: () => void })
   const settings = useSelector((s) => selectTaskSettings(s));
   const [dateText, setDateText] = useState('');
   const [newSub, setNewSub] = useState('');
+  const [picking, setPicking] = useState(false);
+  const navigate = useNavigate();
+  const focused = useSelector((s) => selectFocusPerTask(s).get(id));
+  const focusing = useSelector((s) => selectTimer(s)?.taskId === id);
+  const exams = useSelector((s) => selectExams(s));
+  // Titles of linked Rems (re-read when Rems change).
+  const remTitles = useSelector((s) =>
+    (task?.links ?? []).map((l) => (l.remId ? toPlainText(s.get(l.remId)?.text) : '')),
+  );
   if (!task) return null;
+  const links = task.links ?? [];
   const today = dayKey(Date.now());
   const set = (patch: Partial<Task>): void => app.tasks.update(task.id, patch);
   const done = isDone(task);
@@ -258,8 +277,79 @@ export function TaskDetail({ id, onClose }: { id: string; onClose: () => void })
               onChange={(e) => set({ deadline: e.target.value || undefined })}
             />
           </label>
+          <div className="task-field">
+            <span>{t('Links')}</span>
+            {links.map((l, i) => {
+              const exam = l.examId ? exams.find((e) => e.id === l.examId) : undefined;
+              return (
+                <div key={i} className="task-detail-link">
+                  <button
+                    className="btn btn-sm btn-ghost"
+                    onClick={() =>
+                      navigate(l.remId ? `/rem/${l.remId}` : `/flashcards/exams/${l.examId}`)
+                    }
+                  >
+                    {l.remId ? <FileText size={14} /> : <GraduationCap size={14} />}
+                    <span className="ellipsis">
+                      {l.remId
+                        ? remTitles[i] || t('Untitled')
+                        : t('Exam: {name}', { name: exam?.name ?? '?' })}
+                    </span>
+                  </button>
+                  <button
+                    className="icon-btn"
+                    aria-label={t('Remove link')}
+                    onClick={() => set({ links: links.filter((_, j) => j !== i) })}
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              );
+            })}
+            <button className="btn btn-sm" onClick={() => setPicking(true)}>
+              <Link2 size={14} /> {t('Link document or exam')}
+            </button>
+          </div>
+          {feature('focus') && (
+            <div className="task-field">
+              <span>{t('Focus')}</span>
+              <div className="faint" data-testid="task-focus-time">
+                {focused && focused.seconds > 0
+                  ? t('{time} focused in {n} sessions', {
+                      time: formatDuration(focused.seconds),
+                      n: focused.sessions,
+                    })
+                  : t('Not focused yet')}
+                {task.duration
+                  ? ` · ${t('planned {time}', { time: formatMinutes(task.duration) })}`
+                  : ''}
+              </div>
+              <button
+                className={`btn btn-sm${focusing ? ' active' : ''}`}
+                disabled={focusing}
+                onClick={() => {
+                  unlockAudio();
+                  app.focus.startTask(task.id);
+                }}
+              >
+                <Target size={14} /> {focusing ? t('In focus') : t('Start focus')}
+              </button>
+            </div>
+          )}
         </div>
       </div>
+      {picking && (
+        <LinkPicker
+          onPick={(link) => {
+            const dup = links.some(
+              (l) =>
+                (link.remId && l.remId === link.remId) || (link.examId && l.examId === link.examId),
+            );
+            if (!dup) set({ links: [...links, link] });
+          }}
+          onClose={() => setPicking(false)}
+        />
+      )}
     </Modal>
   );
 }

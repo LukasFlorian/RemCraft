@@ -76,7 +76,9 @@ import type {
   RemKind,
 } from '@core/model/types';
 import { HIGHLIGHT_COLORS } from '@core/model/types';
-import { rt } from '@core/richtext/ops';
+import { rt, toPlainText } from '@core/richtext/ops';
+import { feature } from '../app/channel';
+import { openQuickAdd } from '../tasks/common';
 import { isoDate, DAY } from '@core/util/time';
 import { insertInline, toggleMark } from './BlockEditor';
 import type { EditorController } from './controller';
@@ -919,6 +921,19 @@ export const COMMANDS: SlashCommand[] = [
     run: (c, r) => toggle(c, r, 'editLater'),
   },
   {
+    id: 'add-task',
+    group: tr('Hierarchy'),
+    label: tr('Add as task (TaskCraft)'),
+    icon: ListChecks,
+    keywords: 'task todo taskcraft todoist',
+    available: () => feature('taskcraft'),
+    run: (c, r) =>
+      openQuickAdd({
+        content: toPlainText(r.text),
+        links: [{ remId: r.isDocument ? r.id : (documentOf(c.app, r.id) ?? r.id) }],
+      }),
+  },
+  {
     id: 'pin',
     group: tr('Hierarchy'),
     label: tr('Pin to sidebar'),
@@ -945,6 +960,18 @@ export const COMMANDS: SlashCommand[] = [
     run: (c) => c.navigate('/settings/ai'),
   },
 ];
+
+/** The document a Rem belongs to (nearest document ancestor). */
+function documentOf(app: RemCraftApp, id: string): string | undefined {
+  let cur = app.store.get(id);
+  const seen = new Set<string>();
+  while (cur && !seen.has(cur.id)) {
+    seen.add(cur.id);
+    if (cur.isDocument) return cur.id;
+    cur = cur.parentId ? app.store.get(cur.parentId) : undefined;
+  }
+  return undefined;
+}
 
 /**
  * Filters commands by a query (label, keywords, hint and group).
