@@ -498,6 +498,8 @@ export interface Settings {
   whatsNewSeen?: string;
   /** The user tests beta features (the stable app then links to the beta app). */
   betaTester?: boolean;
+  /** Focus timer preferences (synced). */
+  focus?: FocusSettings;
   /** Widget layout of the lecture view, the same for every lecture (synced). */
   lectureLayout?: Record<string, { x: number; y: number; w: number; h: number; hidden?: boolean }>;
   /** Interface language (synced; each device follows it). */
@@ -686,9 +688,10 @@ export type HabitKind = 'build' | 'quit';
 /**
  * How a day is recorded: done or not (`check`), a count (`count`, e.g.
  * glasses of water), a measured value with unit (`measure`, e.g. 5 km), or
- * automatically from the flashcard reviews of that day (`flashcards`).
+ * automatically from the flashcard reviews of that day (`flashcards`) or
+ * from its focus minutes (`focus`).
  */
-export type HabitTracking = 'check' | 'count' | 'measure' | 'flashcards';
+export type HabitTracking = 'check' | 'count' | 'measure' | 'flashcards' | 'focus';
 
 /** Period of a goal. */
 export type HabitPeriod = 'day' | 'week' | 'month';
@@ -743,6 +746,118 @@ export interface HabitEntry {
   updatedAt: Timestamp;
 }
 
+// ---------------------------------------------------------------------------
+// Focus timer (Pomodoro)
+// ---------------------------------------------------------------------------
+
+/** Phase of a focus routine: focus block, short break or long break. */
+export type FocusPhase = 'focus' | 'short' | 'long';
+
+/** Durations of a focus routine (minutes). */
+export interface FocusRoutine {
+  id: string;
+  name: string;
+  focus: number;
+  short: number;
+  long: number;
+  /** Focus blocks per cycle; the long break follows the last one. */
+  rounds: number;
+}
+
+/** A category of focus sessions (course, project, purpose). */
+export interface FocusCategory {
+  id: string;
+  name: string;
+  /** Hex colour. */
+  color: string;
+  /** Fractional index for manual ordering. */
+  order: string;
+  archived?: boolean;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/**
+ * A finished focus block or break. Ids are `<run id>:<step>`, so two devices
+ * finishing the same phase write the same record.
+ */
+export interface FocusSession {
+  id: string;
+  phase: FocusPhase;
+  /** Wall-clock start and end. */
+  start: Timestamp;
+  end: Timestamp;
+  /** Counted seconds (pauses excluded). */
+  seconds: number;
+  /** Ran to the end (false: stopped or skipped early). */
+  completed: boolean;
+  categoryId?: string;
+  /** Document, lecture or task the session was about. */
+  remId?: RemId;
+  note?: string;
+  /** Name of the routine (for the timeline). */
+  routine?: string;
+  updatedAt: Timestamp;
+}
+
+/**
+ * The running timer (one record, id `current`), synced so every device shows
+ * the same countdown. Time is computed from the wall clock, so background
+ * tabs and sleeping devices stay exact.
+ */
+export interface FocusTimer {
+  id: string;
+  /** Id of this run (start of the routine); prefixes the session ids. */
+  runId: string;
+  /** Countdown through a routine, or an open-ended stopwatch. */
+  mode: 'pomodoro' | 'stopwatch';
+  routine: FocusRoutine;
+  phase: FocusPhase;
+  /** Focus block of the cycle (1-based). */
+  round: number;
+  /** Steps finished in this run (phase counter, for session ids). */
+  step: number;
+  /** Length of the current phase (ms; ±5 minutes change it). */
+  durationMs: number;
+  /** Wall-clock start of the current phase. */
+  phaseStart: Timestamp;
+  /** Start of the running stretch; absent while paused. */
+  runningSince?: Timestamp;
+  /** Time counted before the running stretch (ms). */
+  elapsedMs: number;
+  /** The phase is over and waits for the next one to be started. */
+  waiting?: boolean;
+  categoryId?: string;
+  remId?: RemId;
+  note?: string;
+  updatedAt: Timestamp;
+}
+
+/** Synced preferences of the focus timer. */
+export interface FocusSettings {
+  /** Own routines (besides the built-in ones). */
+  routines?: FocusRoutine[];
+  /** Routine selected for the next start. */
+  routineId?: string;
+  /** Daily goal in minutes (0 = none). */
+  dailyGoalMinutes?: number;
+  /** Alarm sound at the end of a phase. */
+  sound?: 'bell' | 'digital' | 'soft' | 'none';
+  /** 0..1 */
+  volume?: number;
+  /** Start breaks / the next focus block automatically. */
+  autoStartBreaks?: boolean;
+  autoStartFocus?: boolean;
+  /** Dim everything around the timer during focus blocks. */
+  lightsDown?: boolean;
+  /** Countdown in the browser tab title. */
+  tabTitle?: boolean;
+  /** System notification at the end of a phase. */
+  notify?: boolean;
+  /** Category preselected for new sessions. */
+  defaultCategoryId?: string;
+}
+
 /** Names of all synchronised collections. */
 export type CollectionName =
   | 'rems'
@@ -755,7 +870,10 @@ export type CollectionName =
   | 'lectures'
   | 'lectureEvents'
   | 'habits'
-  | 'habitEntries';
+  | 'habitEntries'
+  | 'focusSessions'
+  | 'focusCategories'
+  | 'focusTimers';
 
 /** Maps every collection name to its record type. */
 export interface CollectionTypes {
@@ -770,4 +888,7 @@ export interface CollectionTypes {
   lectureEvents: LectureEvent;
   habits: Habit;
   habitEntries: HabitEntry;
+  focusSessions: FocusSession;
+  focusCategories: FocusCategory;
+  focusTimers: FocusTimer;
 }

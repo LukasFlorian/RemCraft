@@ -96,6 +96,7 @@ Details, alternatives (Netlify, Cloudflare Pages) and auth redirect settings:
 | [docs/sharing.md](docs/sharing.md)                     | Read-only snapshots and live collaboration                     |
 | [docs/integrations.md](docs/integrations.md)           | Todoist daily study tasks                                      |
 | [docs/habits.md](docs/habits.md)                       | Habit tracker (beta)                                           |
+| [docs/focus.md](docs/focus.md)                         | Focus timer / Pomodoro (beta)                                  |
 | [docs/extending.md](docs/extending.md)                 | Extension points (Anki & co.)                                  |
 | [docs/adr/](docs/adr)                                  | Architecture decision records                                  |
 

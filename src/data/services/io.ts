@@ -216,6 +216,9 @@ export class ImportExportService {
       lectureEvents: [...this.store.all('lectureEvents')],
       habits: [...this.store.all('habits')],
       habitEntries: [...this.store.all('habitEntries')],
+      focusSessions: [...this.store.all('focusSessions')],
+      focusCategories: [...this.store.all('focusCategories')],
+      focusTimers: [...this.store.all('focusTimers')],
     });
   }
 

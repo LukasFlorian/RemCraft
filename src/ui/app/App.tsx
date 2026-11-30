@@ -18,6 +18,7 @@ import { PracticePage } from '../pages/practice/PracticePage';
 import { SettingsPage } from '../pages/settings/SettingsPage';
 import { LegalPage } from '../legal/LegalPage';
 import { HabitsPage } from '../habits/HabitsPage';
+import { FocusPage } from '../focus/FocusPage';
 import { HabitDetailPage } from '../habits/HabitDetailPage';
 import { HabitStatsPage } from '../habits/HabitStatsPage';
 import { feature } from './channel';
@@ -53,6 +54,13 @@ const router = createHashRouter([
       { path: 'join/:token', element: <JoinSpacePage /> },
       { path: 'legal', element: <LegalPage /> },
       // Beta feature: only registered where it is enabled.
+      ...(feature('focus')
+        ? [
+            { path: 'focus', element: <FocusPage /> },
+            { path: 'focus/timeline', element: <FocusPage /> },
+            { path: 'focus/stats', element: <FocusPage /> },
+          ]
+        : []),
       ...(feature('habits')
         ? [
             { path: 'habits', element: <HabitsPage /> },

@@ -19,6 +19,7 @@ import {
   PlusCircle,
   Search,
   Settings,
+  Target,
   Upload,
 } from 'lucide-react';
 import type { Rem, RemId } from '@core/model/types';
@@ -29,6 +30,7 @@ import { useModals } from '../app/modals';
 import { useLocalState } from '../hooks/useLocalState';
 import { useRemTitle } from '../hooks/useRemTitle';
 import { useActiveLecture } from '../lecture/useLecture';
+import { useFocusTimer } from '../focus/useFocus';
 import { RemIcon } from '../components/RemIcon';
 import { CHANNEL, feature, otherChannelUrl } from '../app/channel';
 import { selectSettings } from '@data/selectors';
@@ -265,6 +267,7 @@ export function Sidebar({ onCollapse, onNavigate }: SidebarProps): ReactNode {
   };
   const betaTester = useSelector((st) => selectSettings(st).betaTester ?? false);
   const habitsOpen = useHabitsOpenToday();
+  const focusTimer = useFocusTimer();
   const isActive = (prefix: string): boolean =>
     prefix === '/' ? location.pathname === '/' : location.pathname.startsWith(prefix);
 
@@ -331,6 +334,19 @@ export function Sidebar({ onCollapse, onNavigate }: SidebarProps): ReactNode {
           <Presentation size={17} /> {t('Lectures')}{' '}
           {activeLecture && <span className="nav-count badge badge-success">{t('live')}</span>}
         </button>
+        {feature('focus') && (
+          <button
+            className={`nav-item${isActive('/focus') ? ' active' : ''}`}
+            onClick={() => go('/focus')}
+          >
+            <Target size={17} /> {t('Focus')}{' '}
+            {focusTimer && (
+              <span className="nav-count badge badge-success">
+                {focusTimer.phase === 'focus' ? t('live') : t('break')}
+              </span>
+            )}
+          </button>
+        )}
         {feature('habits') && (
           <button
             className={`nav-item${isActive('/habits') ? ' active' : ''}`}

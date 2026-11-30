@@ -182,6 +182,9 @@ describe('backup', () => {
         lectureEvents: [],
         habits: [],
         habitEntries: [],
+        focusSessions: [],
+        focusCategories: [],
+        focusTimers: [],
       },
       5,
     );

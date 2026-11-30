@@ -190,7 +190,8 @@ function HabitDetail({ habit }: { habit: Habit }): ReactNode {
             label={
               habit.tracking === 'measure' ||
               habit.tracking === 'count' ||
-              habit.tracking === 'flashcards'
+              habit.tracking === 'flashcards' ||
+              habit.tracking === 'focus'
                 ? tr('Total')
                 : tr('Completions')
             }

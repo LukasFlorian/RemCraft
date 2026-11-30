@@ -91,5 +91,8 @@ export function emptyData(): CollectionData {
     lectureEvents: [],
     habits: [],
     habitEntries: [],
+    focusSessions: [],
+    focusCategories: [],
+    focusTimers: [],
   };
 }

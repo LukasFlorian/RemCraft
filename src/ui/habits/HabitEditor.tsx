@@ -11,6 +11,7 @@ import { newId } from '@core/util/ids';
 import { defaultHabit, HABIT_COLORS } from '@data/services/habits';
 import type { HabitInput } from '@data/services/habits';
 import { useApp } from '../app/context';
+import { feature } from '../app/channel';
 import { Field } from '../components/Controls';
 import { Modal } from '../components/Modal';
 import { useToast } from '../components/Toast';
@@ -44,6 +45,11 @@ const TRACKING: { id: HabitTracking; label: string; hint: string }[] = [
     id: 'flashcards',
     label: tr('Flashcards'),
     hint: tr('Done automatically when you review that many cards on the day.'),
+  },
+  {
+    id: 'focus',
+    label: tr('Focus time'),
+    hint: tr('Done automatically when the focus timer counts that many minutes on the day.'),
   },
 ];
 
@@ -172,7 +178,7 @@ export function HabitEditor({
         {!quit && (
           <Field group label={tr('Tracking')}>
             <div className="segmented habit-tracking">
-              {TRACKING.map((t) => (
+              {TRACKING.filter((t) => t.id !== 'focus' || feature('focus')).map((t) => (
                 <button
                   key={t.id}
                   className={tracking === t.id ? 'active' : ''}
@@ -184,6 +190,8 @@ export function HabitEditor({
                           ? 1
                           : t.id === 'flashcards'
                             ? 50
+                            : t.id === 'focus'
+                              ? 60
                             : h.target > 1
                               ? h.target
                               : t.id === 'count'
@@ -222,6 +230,7 @@ export function HabitEditor({
                 )}
                 {tracking === 'count' && <span className="muted">{tr('times')}</span>}
                 {tracking === 'flashcards' && <span className="muted">{tr('Cards')}</span>}
+                {tracking === 'focus' && <span className="muted">{tr('Minutes')}</span>}
               </div>
             )}
           </Field>
