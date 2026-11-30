@@ -22,6 +22,15 @@ export interface Release {
 /** All releases, newest first. */
 export const RELEASES: Release[] = [
   {
+    id: '2026-11-30b',
+    title: t('Account menu at the bottom of the sidebar'),
+    items: [
+      t(
+        "Your account is now at the bottom of the sidebar: one click opens settings, sync, backup, what's new and sign-out.",
+      ),
+    ],
+  },
+  {
     id: '2026-11-30a',
     title: t('Exact highlights on slides'),
     items: [

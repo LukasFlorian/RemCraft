@@ -19,6 +19,7 @@ import { SettingsPage } from '../pages/settings/SettingsPage';
 import { LegalPage } from '../legal/LegalPage';
 import { HabitsPage } from '../habits/HabitsPage';
 import { FocusPage } from '../focus/FocusPage';
+import { TasksPage } from '../tasks/TaskViews';
 import { HabitDetailPage } from '../habits/HabitDetailPage';
 import { HabitStatsPage } from '../habits/HabitStatsPage';
 import { feature } from './channel';
@@ -54,6 +55,13 @@ const router = createHashRouter([
       { path: 'join/:token', element: <JoinSpacePage /> },
       { path: 'legal', element: <LegalPage /> },
       // Beta feature: only registered where it is enabled.
+      ...(feature('taskcraft')
+        ? [
+            { path: 'tasks', element: <TasksPage /> },
+            { path: 'tasks/:view', element: <TasksPage /> },
+            { path: 'tasks/:view/:id', element: <TasksPage /> },
+          ]
+        : []),
       ...(feature('focus')
         ? [
             { path: 'focus', element: <FocusPage /> },

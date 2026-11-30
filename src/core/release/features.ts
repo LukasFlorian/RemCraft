@@ -48,6 +48,13 @@ export const FEATURES = {
       'Pomodoro routines with breaks, alarm, categories, a timeline and statistics. A running session shows as a status bar you can drag to any screen edge.',
     ),
   },
+  taskcraft: {
+    status: 'beta',
+    title: t('TaskCraft'),
+    description: t(
+      'A task manager inside RemCraft (switch apps at the top of the sidebar): inbox, today, projects, quick add with date recognition. Work in progress.',
+    ),
+  },
 } satisfies Record<string, FeatureInfo>;
 
 /** Name of a flagged feature. */

@@ -31,6 +31,14 @@ export const COLLECTIONS: readonly CollectionName[] = [
   'focusSessions',
   'focusCategories',
   'focusTimers',
+  'tasks',
+  'taskProjects',
+  'taskSections',
+  'taskLabels',
+  'taskFilters',
+  'taskComments',
+  'taskReminders',
+  'taskEvents',
 ];
 
 /**

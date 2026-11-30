@@ -94,5 +94,13 @@ export function emptyData(): CollectionData {
     focusSessions: [],
     focusCategories: [],
     focusTimers: [],
+    tasks: [],
+    taskProjects: [],
+    taskSections: [],
+    taskLabels: [],
+    taskFilters: [],
+    taskComments: [],
+    taskReminders: [],
+    taskEvents: [],
   };
 }

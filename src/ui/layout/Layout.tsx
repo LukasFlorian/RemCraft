@@ -20,6 +20,8 @@ import { feature } from '../app/channel';
 import { t } from '@core/i18n';
 import { LanguageSync } from '../app/LanguageSync';
 import { FocusBar } from '../focus/FocusBar';
+import { useAppShortcuts } from './AppSwitcher';
+import { QuickAddHost } from '../tasks/QuickAdd';
 import type { BarEdge } from '../focus/FocusBar';
 import { useFocusTicker, useFocusTimer } from '../focus/useFocus';
 
@@ -46,6 +48,7 @@ export function Layout(): ReactNode {
   useEffect(() => setMobileOpen(false), [location.pathname, setMobileOpen]);
 
   useHabitReminders();
+  useAppShortcuts();
   useHotkeys(
     {
       'mod+k': (e) => {
@@ -57,6 +60,10 @@ export function Layout(): ReactNode {
         // Find & replace in the open document (or everywhere).
         const id = /^\/rem\/([^/?#]+)/.exec(location.pathname)?.[1] ?? null;
         modals.open({ kind: 'replace', rootId: id });
+      },
+      'mod+,': (e) => {
+        e.preventDefault();
+        navigate('/settings');
       },
       'mod+p': (e) => {
         e.preventDefault();
@@ -120,6 +127,7 @@ export function Layout(): ReactNode {
         <EditToolbar />
         <GlobalModals />
         <WhatsNew />
+      {feature('taskcraft') && <QuickAddHost />}
       </div>
     </div>
   );

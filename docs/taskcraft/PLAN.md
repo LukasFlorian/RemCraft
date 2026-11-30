@@ -37,6 +37,25 @@ Labels, project board, Today board with display options) define the target look.
 - A native app (widgets, Live Activities) is a separate track (M10, TestFlight), not needed
   for the web version.
 
+## 1a. Principle: the user configures what matters
+
+Wherever it adds value, the owner decides how TaskCraft looks and behaves instead of a fixed
+design. Settings are synced (`settings.tasks`) and editable in place (drag, menus), with
+"Reset to default" everywhere.
+
+| Configurable                        | How                                                                                                                                                                                                                                          |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sidebar                             | Order and visibility of the nav entries (Inbox, Today, Upcoming, …), sections (Favorites, Projects) and counts; drag to reorder, eye icon to hide.                                                                                           |
+| Views                               | Per view: layout (list/board/calendar/table), grouping, sorting (2 levels), filters, completed tasks, density (compact/comfortable), which task fields show (date, duration, deadline, labels, project, description preview, comment count). |
+| Task menus                          | Order and visibility of the actions in the task context menu and the detail panel's field list.                                                                                                                                              |
+| Quick add                           | Which chips show, default project, default priority, default reminder, smart date recognition on/off.                                                                                                                                        |
+| Start page, week start, time format | Settings → TaskCraft.                                                                                                                                                                                                                        |
+| Priorities and duration presets     | Names/colours of p1–p4; duration presets (e.g. the owner's 15–30 min … >8 h labels).                                                                                                                                                         |
+| Calendar sync                       | Which calendars show, target calendar, what happens to completed tasks (keep with ✓ / delete).                                                                                                                                               |
+
+Not configurable (no value): keyboard shortcuts of core editing, colours of the app theme beyond
+the existing theme setting, layout of dialogs.
+
 ## 2. Architecture and technologies
 
 | Area                    | Decision                                                                                                                                                                                                                                                                                                                                      |
@@ -266,26 +285,26 @@ tests green, 390 px checked, release note if user-visible (only when promoted fr
 
 ### M0 – Foundations (≈ 1)
 
-- [ ] WP0.1 Sidebar: app switcher (RemCraft/TaskCraft) in the header, account menu at the bottom (settings, sync now, backup, what's new, beta switch, legal, log out). Mockup `mockups/mockup-account.png`.
-- [ ] WP0.2 Feature flag `taskcraft`, routes `#/tasks/*`, empty TaskCraft shell and sidebar.
-- [ ] WP0.3 Data model + collections + Dexie v5 + backup; `src/core/tasks/model.ts` with tests.
-- [ ] WP0.4 ADRs in this folder: tasks as own collections, LWW granularity, server writers.
+- [x] WP0.1 Sidebar: app switcher (RemCraft/TaskCraft) in the header, account menu at the bottom (settings, sync now, backup, what's new, beta switch, legal, log out). Mockup `mockups/mockup-account.png`.
+- [x] WP0.2 Feature flag `taskcraft`, routes `#/tasks/*`, empty TaskCraft shell and sidebar.
+- [x] WP0.3 Data model + collections + Dexie v5 + backup; `src/core/tasks/tasks.ts` with tests.
+- [x] WP0.4 ADRs in this folder: tasks as own collections, LWW granularity, server writers.
 - [ ] WP0.5 Spikes (≤ 1 h each, result in Log): Supabase OAuth server + claude.ai connector with a "hello" MCP tool; Google OAuth scopes classification; chrono-node German coverage.
 
 ### M1 – Core tasks (≈ 3)
 
-- [ ] WP1.1 Task service: create/update/complete/uncomplete/delete/move/duplicate, subtasks, ordering, Inbox, activity events; tests incl. two devices.
-- [ ] WP1.2 Quick-add parser (EN/DE): dates, times, priority, project/section, labels, duration, deadline, reminder tokens; highlighting; 150+ test phrases.
-- [ ] WP1.3 Recurrence: phrase → RRULE, next occurrence on completion, "every!", skipped/overdue handling, completion history.
-- [ ] WP1.4 Projects, sections, folders, sub-projects, favourites, archive; sidebar counts.
-- [ ] WP1.5 List view (S3) with drag & drop, inline add, multi-select + bulk actions, keyboard shortcuts.
-- [ ] WP1.6 Task detail panel (S8) without comments; Today (S7, list layout) and Inbox.
-- [ ] WP1.7 Phone layouts (S14): quick-add button, swipe actions, detail sheet.
+- [x] WP1.1 Task service: create/update/complete/uncomplete/delete/move/duplicate, subtasks, ordering, Inbox, activity events; tests incl. two devices.
+- [ ] WP1.2 Quick-add parser (EN/DE): dates, times, priority, project/section, labels, duration, deadline, reminder tokens; highlighting; 150+ test phrases. _Done except reminder tokens; ~45 test phrases so far (extend with the owner's real tasks in M3)._
+- [x] WP1.3 Recurrence: phrase → RRULE, next occurrence on completion, "every!", skipped/overdue handling, completion history.
+- [ ] WP1.4 Projects, sections, folders, sub-projects, favourites, archive; sidebar counts. _Done: projects (create, delete, drag to reorder, auto-created from #name), sections, counts. Open: folders, sub-projects, favourites, archive, rename/colour UI._
+- [ ] WP1.5 List view (S3) with drag & drop, inline add, multi-select + bulk actions, keyboard shortcuts. _Done: list, drag & drop reorder (manual sort), add per group, subtasks nested, context menu. Open: multi-select, bulk actions, keyboard navigation._
+- [x] WP1.6 Task detail panel (S8) without comments; Today (S7, list layout) and Inbox.
+- [ ] WP1.7 Phone layouts (S14): quick-add button, swipe actions, detail sheet. _Done: add button, 390 px checked. Open: swipe actions, detail as sheet._
 
 ### M2 – Views, filters, search (≈ 3)
 
-- [ ] WP2.1 Display options (S9) per view: grouping, sorting, filters, completed; stored in settings.
-- [ ] WP2.2 Board view (S4).
+- [ ] WP2.1 Display options (S9) per view: grouping, sorting, filters, completed; stored in settings. _Done: layout, grouping, 2 sort levels with direction, completed, density, visible fields, reset. Open: filters (needs WP2.5)._
+- [x] WP2.2 Board view (S4) – basic: groups as columns; drag between columns follows with M2.
 - [ ] WP2.3 Upcoming / calendar view (S5): week grid, all-day row, month, drag to schedule, resize, Plan panel.
 - [ ] WP2.4 Table view (S6).
 - [ ] WP2.5 Filter language parser + saved filters + labels page (S10); tests against Todoist examples.
@@ -347,19 +366,28 @@ tests green, 390 px checked, release note if user-visible (only when promoted fr
 
 ## 9. Risks and open decisions
 
-| Risk / question                                                                 | Mitigation / decision needed                                                                 |
-| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| Push on iPhone only for the installed home-screen app                           | Guide in WP6.2; native app (M10) if not reliable enough.                                     |
-| Supabase OAuth server is beta (pricing after beta unknown)                      | Token fallback (WP5.1); keep auth code isolated.                                             |
-| Google sensitive scopes, unverified app warning, 100 users                      | Fine for owner + friends; verification only if ever public.                                  |
-| Record-level LWW: concurrent edits of one task (app + MCP + Google)             | Small records, server writes only changed fields after re-reading; conflict log in activity. |
-| Free plan: project pauses after 7 days without activity                         | Daily cron/calendar sync keeps it active.                                                    |
-| Maintenance only through Claude sessions                                        | This plan, ADRs, tests and docs in the repo; every session starts by reading this file.      |
-| Natural language date parsing in German                                         | Large test corpus from the owner's real tasks (export in M3).                                |
-| **Decision:** start page of TaskCraft (Today vs Upcoming)                       | Owner                                                                                        |
-| **Decision:** completed tasks in Google Calendar (keep ✓ / delete)              | Owner                                                                                        |
-| **Decision:** account switching (several accounts per device) in WP0.1 or later | Owner                                                                                        |
+| Risk / question                                                     | Mitigation / decision needed                                                                 |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Push on iPhone only for the installed home-screen app               | Guide in WP6.2; native app (M10) if not reliable enough.                                     |
+| Supabase OAuth server is beta (pricing after beta unknown)          | Token fallback (WP5.1); keep auth code isolated.                                             |
+| Google sensitive scopes, unverified app warning, 100 users          | Fine for owner + friends; verification only if ever public.                                  |
+| Record-level LWW: concurrent edits of one task (app + MCP + Google) | Small records, server writes only changed fields after re-reading; conflict log in activity. |
+| Free plan: project pauses after 7 days without activity             | Daily cron/calendar sync keeps it active.                                                    |
+| Maintenance only through Claude sessions                            | This plan, ADRs, tests and docs in the repo; every session starts by reading this file.      |
+| Natural language date parsing in German                             | Large test corpus from the owner's real tasks (export in M3).                                |
+| Start page of TaskCraft                                             | Configurable (default Today).                                                                |
+| Completed tasks in Google Calendar                                  | Configurable (default keep with ✓).                                                          |
+| Account switching (several accounts per device)                     | Later (after M2); WP0.1 has log out only.                                                    |
 
 ## 10. Log
 
 - 2026-11-30: Plan created (mockups, parity list, MCP tool list from the Todoist connector).
+- 2026-11-30: Added the configurability principle (§1a); open decisions resolved as configurable defaults.
+- 2026-11-30: Session 1 of the build. M0 done except the spikes (WP0.5). Account menu + app
+  switcher (legal link kept visible in the footer: German Impressum rules). Collections `tasks`,
+  `taskProjects`, `taskSections`, `taskLabels`, `taskFilters`, `taskComments`, `taskReminders`,
+  `taskEvents` (Dexie v5). Own quick-add parser and RRULE subset instead of chrono-node/rrule
+  (smaller, deterministic, shared with Deno later; German short weekdays like "do"/"so" only
+  with a lead word or dot). Configurable: sidebar entries (order/visibility), task menu
+  (order/visibility), display options per view. ADR-001 in `adr-001-collections.md`.
+  Next: WP0.5 spikes, finish WP1.4/1.5/1.7, then M2 (Upcoming calendar grid, filters, search).

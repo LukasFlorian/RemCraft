@@ -15,6 +15,7 @@ import { seedStore } from './seed';
 import { ExamService } from './services/exams';
 import { HabitService } from './services/habits';
 import { FocusService } from './services/focus';
+import { TaskService } from './services/tasks';
 import { FileService } from './services/files';
 import { ImportExportService } from './services/io';
 import { LectureService } from './services/lectures';
@@ -85,6 +86,7 @@ export class RemCraftApp {
   readonly exams = new ExamService(this.store);
   readonly habits = new HabitService(this.store);
   readonly focus = new FocusService(this.store);
+  readonly tasks = new TaskService(this.store);
   readonly settings = new SettingsService(this.store);
   readonly io = new ImportExportService(this.store, this.rems);
   readonly files: FileService;
