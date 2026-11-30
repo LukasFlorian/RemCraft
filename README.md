@@ -97,6 +97,7 @@ Details, alternatives (Netlify, Cloudflare Pages) and auth redirect settings:
 | [docs/integrations.md](docs/integrations.md)           | Todoist daily study tasks                                      |
 | [docs/habits.md](docs/habits.md)                       | Habit tracker (beta)                                           |
 | [docs/focus.md](docs/focus.md)                         | Focus timer / Pomodoro (beta)                                  |
+| [docs/taskcraft/PLAN.md](docs/taskcraft/PLAN.md)       | TaskCraft (Todoist replacement): plan, milestones              |
 | [docs/extending.md](docs/extending.md)                 | Extension points (Anki & co.)                                  |
 | [docs/adr/](docs/adr)                                  | Architecture decision records                                  |
 
