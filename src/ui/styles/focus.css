@@ -339,7 +339,7 @@
   font-family: var(--font-mono);
 }
 
-.focus-chip:hover:not(:disabled) {
+.focus-chip:hover:not(:disabled):not(.active) {
   color: var(--text);
   border-color: var(--border-strong);
 }
