@@ -18,3 +18,5 @@
   built from `main`. Promote to `stable` (plus release note) only when the owner says so.
   Server changes must stay additive. Details: docs/development.md → "Beta channel".
 - Check new UI at phone width (390 px): nothing may overlap (sidebar button, toolbars, bottom bars).
+- **TaskCraft** (task manager, Todoist replacement) is planned in `docs/taskcraft/PLAN.md`: read it
+  before working on tasks, tick work packages there and add a line to its Log.

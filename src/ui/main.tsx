@@ -15,6 +15,7 @@ import './styles/pages.css';
 import './styles/lecture.css';
 import './styles/habits.css';
 import './styles/focus.css';
+import './styles/tasks.css';
 
 // The stable app served at a beta URL (outdated service worker): load the beta.
 const redirect = wrongChannelRedirect(window.location);

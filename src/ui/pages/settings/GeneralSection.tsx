@@ -1,21 +1,13 @@
 /**
- * Appearance settings: language and theme.
+ * General settings: language.
  */
 import type { ReactNode } from 'react';
-import type { Settings } from '@core/model/types';
 import { lang, t as tr } from '@core/i18n';
 import type { Lang } from '@core/i18n';
-import { selectSettings } from '@data/selectors';
-import { useApp, useSelector } from '../../app/context';
+import { useApp } from '../../app/context';
 import { Field } from '../../components/Controls';
 import { switchLanguage } from '../../app/LanguageSync';
 
-/** Theme labels (translated at render time). */
-const THEMES: { id: Settings['theme']; label: () => string }[] = [
-  { id: 'dark', label: () => tr('Dark') },
-  { id: 'light', label: () => tr('Light') },
-  { id: 'system', label: () => tr('System') },
-];
 
 /** Languages, each named in itself. */
 const LANGUAGES: { id: Lang; label: string }[] = [
@@ -26,10 +18,9 @@ const LANGUAGES: { id: Lang; label: string }[] = [
 /** Language and theme. */
 export function GeneralSection(): ReactNode {
   const app = useApp();
-  const settings = useSelector(selectSettings);
   return (
     <div className="card col" style={{ gap: 16 }}>
-      <h2 className="card-title">{tr('Appearance')}</h2>
+      <h2 className="card-title">{tr('Language')}</h2>
       <Field group label={tr('Language')}>
         <div
           className="segmented"
@@ -53,19 +44,9 @@ export function GeneralSection(): ReactNode {
           {tr('Applies to all your devices; the app reloads once.')}
         </p>
       </Field>
-      <Field group label={tr('Theme')}>
-        <div className="segmented" style={{ maxWidth: 360 }}>
-          {THEMES.map((th) => (
-            <button
-              key={th.id}
-              className={settings.theme === th.id ? 'active' : ''}
-              onClick={() => app.settings.update({ theme: th.id })}
-            >
-              {th.label()}
-            </button>
-          ))}
-        </div>
-      </Field>
+      <p className="faint" style={{ margin: 0, fontSize: 13 }}>
+        {tr('Colours, fonts and the look of the interface: see Theme.')}
+      </p>
     </div>
   );
 }

@@ -8,17 +8,17 @@ import { RemCraftApp } from '@data/app';
 import { DialogProvider } from '../components/Confirm';
 import { ToastProvider } from '../components/Toast';
 import { ControllerContext, EditorController } from '../editor/controller';
-import { useTheme } from '../hooks/useTheme';
 import { Layout } from '../layout/Layout';
 import { DocumentPage } from '../pages/DocumentPage';
 import { DocumentsPage } from '../pages/DocumentsPage';
 import { EditLaterPage } from '../pages/EditLaterPage';
 import { FlashcardsPage } from '../pages/flashcards/FlashcardsPage';
 import { PracticePage } from '../pages/practice/PracticePage';
-import { SettingsPage } from '../pages/settings/SettingsPage';
+import { SettingsRedirect } from '../pages/settings/SettingsPage';
 import { LegalPage } from '../legal/LegalPage';
 import { HabitsPage } from '../habits/HabitsPage';
 import { FocusPage } from '../focus/FocusPage';
+import { TasksPage } from '../tasks/TaskViews';
 import { HabitDetailPage } from '../habits/HabitDetailPage';
 import { HabitStatsPage } from '../habits/HabitStatsPage';
 import { feature } from './channel';
@@ -54,6 +54,13 @@ const router = createHashRouter([
       { path: 'join/:token', element: <JoinSpacePage /> },
       { path: 'legal', element: <LegalPage /> },
       // Beta feature: only registered where it is enabled.
+      ...(feature('taskcraft')
+        ? [
+            { path: 'tasks', element: <TasksPage /> },
+            { path: 'tasks/:view', element: <TasksPage /> },
+            { path: 'tasks/:view/:id', element: <TasksPage /> },
+          ]
+        : []),
       ...(feature('focus')
         ? [
             { path: 'focus', element: <FocusPage /> },
@@ -68,8 +75,8 @@ const router = createHashRouter([
             { path: 'habits/:habitId', element: <HabitDetailPage /> },
           ]
         : []),
-      { path: 'settings', element: <SettingsPage /> },
-      { path: 'settings/:section', element: <SettingsPage /> },
+      { path: 'settings', element: <SettingsRedirect /> },
+      { path: 'settings/:section', element: <SettingsRedirect /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
@@ -81,11 +88,6 @@ function TodayRedirect(): ReactNode {
   return <Navigate to={`/rem/${app.rems.ensureDaily()}`} replace />;
 }
 
-/** Applies the theme (needs the app context). */
-function ThemeSync(): null {
-  useTheme();
-  return null;
-}
 
 /** The application root. */
 export function App(): ReactNode {
@@ -135,7 +137,6 @@ export function App(): ReactNode {
         <ToastProvider>
           <DialogProvider>
             <ModalProvider>
-              <ThemeSync />
               <RouterProvider router={router} />
             </ModalProvider>
           </DialogProvider>

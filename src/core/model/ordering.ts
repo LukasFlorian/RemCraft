@@ -15,6 +15,9 @@ import { generateKeyBetween, generateNKeysBetween } from 'fractional-indexing';
  * @param after Key of the next sibling or `null` for "last".
  */
 export function orderBetween(before: string | null, after: string | null): string {
+  // An empty key (e.g. the Inbox, always first) means "no neighbour".
+  if (before === '') before = null;
+  if (after === '') after = null;
   // Guard against corrupted input (equal or inverted keys), which can happen
   // when two devices insert at the same position concurrently.
   if (before !== null && after !== null && before >= after) {

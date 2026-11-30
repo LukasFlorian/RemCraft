@@ -1,23 +1,23 @@
 /**
  * Interface language: English by default for an English browser, German for
- * a German one, and switchable in Settings → Appearance.
+ * a German one, and switchable in Settings → General.
  */
 import { expect, test } from '@playwright/test';
 
 test('switching the language in the settings translates the app', async ({ page }) => {
   await page.goto('/#/settings/general');
-  await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Language' })).toBeVisible();
   await page.getByRole('radio', { name: 'Deutsch' }).click();
   // The app reloads in German.
-  await expect(page.getByRole('heading', { name: 'Darstellung' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Einstellungen' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sprache' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Einstellungen' })).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Deutsch' })).toHaveAttribute(
     'aria-checked',
     'true',
   );
   // And back.
   await page.getByRole('radio', { name: 'English' }).click();
-  await expect(page.getByRole('heading', { name: 'Appearance' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Language' })).toBeVisible();
 });
 
 test.describe('German browser', () => {

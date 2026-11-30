@@ -18,6 +18,14 @@ import type {
   FocusSession,
   FocusCategory,
   FocusTimer,
+  Task,
+  TaskProject,
+  TaskSection,
+  TaskLabel,
+  TaskFilter,
+  TaskComment,
+  TaskReminder,
+  TaskEvent,
   SlideAnnotations,
 } from '@core/model/types';
 import type { Change, RecordOf } from '../store/store';
@@ -40,6 +48,14 @@ class RemCraftDatabase extends Dexie {
   focusSessions!: Table<FocusSession, string>;
   focusCategories!: Table<FocusCategory, string>;
   focusTimers!: Table<FocusTimer, string>;
+  tasks!: Table<Task, string>;
+  taskProjects!: Table<TaskProject, string>;
+  taskSections!: Table<TaskSection, string>;
+  taskLabels!: Table<TaskLabel, string>;
+  taskFilters!: Table<TaskFilter, string>;
+  taskComments!: Table<TaskComment, string>;
+  taskReminders!: Table<TaskReminder, string>;
+  taskEvents!: Table<TaskEvent, string>;
   outbox!: Table<OutboxEntry, string>;
   meta!: Table<{ key: string; value: unknown }, string>;
   files!: Table<StoredFile, string>;
@@ -65,6 +81,17 @@ class RemCraftDatabase extends Dexie {
     this.version(3).stores({ habits: 'id', habitEntries: 'id, habitId' });
     // Version 4: focus timer.
     this.version(4).stores({ focusSessions: 'id', focusCategories: 'id', focusTimers: 'id' });
+    // Version 5: TaskCraft.
+    this.version(5).stores({
+      tasks: 'id, projectId',
+      taskProjects: 'id',
+      taskSections: 'id',
+      taskLabels: 'id',
+      taskFilters: 'id',
+      taskComments: 'id, taskId',
+      taskReminders: 'id, taskId',
+      taskEvents: 'id',
+    });
   }
 }
 
@@ -83,6 +110,14 @@ const COLLECTIONS: readonly CollectionName[] = [
   'focusSessions',
   'focusCategories',
   'focusTimers',
+  'tasks',
+  'taskProjects',
+  'taskSections',
+  'taskLabels',
+  'taskFilters',
+  'taskComments',
+  'taskReminders',
+  'taskEvents',
 ];
 
 /** IndexedDB-backed {@link PersistenceAdapter}. */

@@ -84,6 +84,14 @@ export const COLLECTION_NAMES: readonly CollectionName[] = [
   'focusSessions',
   'focusCategories',
   'focusTimers',
+  'tasks',
+  'taskProjects',
+  'taskSections',
+  'taskLabels',
+  'taskFilters',
+  'taskComments',
+  'taskReminders',
+  'taskEvents',
 ];
 
 /** Key of a record inside a transaction. */
@@ -171,6 +179,14 @@ export class Store implements RemGraph {
     focusSessions: new Map(),
     focusCategories: new Map(),
     focusTimers: new Map(),
+    tasks: new Map(),
+    taskProjects: new Map(),
+    taskSections: new Map(),
+    taskLabels: new Map(),
+    taskFilters: new Map(),
+    taskComments: new Map(),
+    taskReminders: new Map(),
+    taskEvents: new Map(),
   };
   /** Per-collection change counters (for memoisation). */
   private readonly versions: Record<CollectionName, number> = {
@@ -188,6 +204,14 @@ export class Store implements RemGraph {
     focusSessions: 0,
     focusCategories: 0,
     focusTimers: 0,
+    tasks: 0,
+    taskProjects: 0,
+    taskSections: 0,
+    taskLabels: 0,
+    taskFilters: 0,
+    taskComments: 0,
+    taskReminders: 0,
+    taskEvents: 0,
   };
   /** Global change counter (the React snapshot). */
   private globalVersion = 0;

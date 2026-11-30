@@ -492,12 +492,39 @@ export interface Exam {
 export type DailyGoalMode = 'exam-and-active' | 'all-due' | 'custom-number';
 
 /** User preferences (synchronised across devices). */
+/** Look of one app (RemCraft or TaskCraft), all optional (defaults per app). */
+export interface AppearanceProfile {
+  /** Colour profile id (see `PALETTES` in the UI). */
+  palette?: string;
+  mode?: 'dark' | 'light' | 'system';
+  /** Accent colour (hex). */
+  accent?: string;
+  contrast?: 'low' | 'normal' | 'high';
+  /** Strength of the dimmed, blurred backdrop behind dialogs (0..1). */
+  backdrop?: number;
+  corners?: 'sharp' | 'medium' | 'round';
+  font?: 'system' | 'inter' | 'rounded' | 'serif' | 'mono';
+  textSize?: 'small' | 'normal' | 'large';
+}
+
+/** Appearance of both apps. */
+export interface AppearanceSettings {
+  remcraft?: AppearanceProfile;
+  taskcraft?: AppearanceProfile;
+  /** Use the RemCraft profile for TaskCraft too. */
+  shared?: boolean;
+}
+
 export interface Settings {
   id: 'settings';
   /** Newest release note ("Was ist neu") the user has seen (synced across devices). */
   whatsNewSeen?: string;
   /** The user tests beta features (the stable app then links to the beta app). */
   betaTester?: boolean;
+  /** Colour profiles and interface style per app (synced). */
+  appearance?: AppearanceSettings;
+  /** TaskCraft preferences (synced). */
+  tasks?: TaskSettings;
   /** Focus timer preferences (synced). */
   focus?: FocusSettings;
   /** Widget layout of the lecture view, the same for every lecture (synced). */
@@ -858,6 +885,200 @@ export interface FocusSettings {
   defaultCategoryId?: string;
 }
 
+// ---------------------------------------------------------------------------
+// TaskCraft (tasks)
+// ---------------------------------------------------------------------------
+
+/** Priority 1 (highest, red) … 4 (none), as in Todoist. */
+export type TaskPriority = 1 | 2 | 3 | 4;
+
+/** Due date of a task; recurring when `rrule` is set. */
+export interface TaskDue {
+  /** Local date "YYYY-MM-DD". */
+  date: string;
+  /** Local time "HH:MM" (absent: all day). */
+  time?: string;
+  /** The words the user typed ("every friday 14:00"). */
+  text?: string;
+  /** Recurrence rule (RFC 5545 RRULE body, e.g. "FREQ=WEEKLY;BYDAY=FR"). */
+  rrule?: string;
+  /** "every!": the next date counts from the completion, not from the due date. */
+  fromCompletion?: boolean;
+}
+
+/** Link from a task to RemCraft content. */
+export interface TaskLink {
+  remId?: RemId;
+  examId?: string;
+}
+
+/** A task. */
+export interface Task {
+  id: string;
+  /** Title (plain text with inline Markdown). */
+  content: string;
+  description?: string;
+  projectId: string;
+  sectionId?: string;
+  /** Parent task (subtask). */
+  parentId?: string;
+  /** Fractional index among its siblings. */
+  order: string;
+  priority: TaskPriority;
+  /** Label names. */
+  labels: string[];
+  due?: TaskDue;
+  /** Planned duration in minutes. */
+  duration?: number;
+  /** Hard deadline "YYYY-MM-DD". */
+  deadline?: string;
+  /** Done (non-recurring tasks). */
+  completedAt?: Timestamp;
+  links?: TaskLink[];
+  /** Ids in other systems (e.g. `todoist`) for repeatable imports. */
+  externalIds?: Record<string, string>;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** Layout of a project or view. */
+export type TaskLayout = 'list' | 'board' | 'calendar' | 'table';
+
+/** A project (the Inbox is one with `inbox: true`). */
+export interface TaskProject {
+  id: string;
+  name: string;
+  /** Hex colour. */
+  color: string;
+  parentId?: string;
+  order: string;
+  favorite?: boolean;
+  archived?: boolean;
+  inbox?: boolean;
+  description?: string;
+  externalIds?: Record<string, string>;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** A section of a project. */
+export interface TaskSection {
+  id: string;
+  projectId: string;
+  name: string;
+  order: string;
+  collapsed?: boolean;
+  archived?: boolean;
+  externalIds?: Record<string, string>;
+  updatedAt: Timestamp;
+}
+
+/** A label (tasks reference it by name). */
+export interface TaskLabel {
+  id: string;
+  name: string;
+  color: string;
+  order: string;
+  favorite?: boolean;
+  updatedAt: Timestamp;
+}
+
+/** A saved filter (Todoist query language). */
+export interface TaskFilter {
+  id: string;
+  name: string;
+  query: string;
+  color: string;
+  order: string;
+  favorite?: boolean;
+  updatedAt: Timestamp;
+}
+
+/** A comment on a task or project. */
+export interface TaskComment {
+  id: string;
+  taskId?: string;
+  projectId?: string;
+  content: string;
+  /** Attached file (file storage id). */
+  fileId?: string;
+  postedAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** A reminder of a task. */
+export interface TaskReminder {
+  id: string;
+  taskId: string;
+  /** Minutes before the due time, or an absolute time. */
+  minutesBefore?: number;
+  at?: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** Activity entry (history, statistics). */
+export interface TaskEvent {
+  id: string;
+  type: 'added' | 'completed' | 'uncompleted' | 'updated' | 'deleted' | 'moved';
+  taskId: string;
+  projectId: string;
+  /** Content at the time (for deleted tasks). */
+  content: string;
+  /** Due date of the completed occurrence (recurring tasks). */
+  dueDate?: string;
+  at: Timestamp;
+  updatedAt: Timestamp;
+}
+
+/** Grouping of a task view. */
+export type TaskGrouping =
+  'none' | 'project' | 'section' | 'date' | 'priority' | 'label' | 'deadline';
+
+/** Sort key of a task view. */
+export type TaskSortKey =
+  'manual' | 'date' | 'priority' | 'name' | 'project' | 'deadline' | 'added' | 'duration';
+
+/** Optional fields shown on a task row or card. */
+export type TaskField =
+  'date' | 'duration' | 'deadline' | 'labels' | 'project' | 'description' | 'subtasks' | 'links';
+
+/** Display options of one view (Todoist "Display"), user-configurable. */
+export interface TaskViewConfig {
+  layout?: TaskLayout;
+  grouping?: TaskGrouping;
+  sort?: { key: TaskSortKey; dir: 'asc' | 'desc' }[];
+  showCompleted?: boolean;
+  density?: 'compact' | 'comfortable';
+  /** Fields shown on rows/cards (absent: defaults). */
+  fields?: TaskField[];
+  /** Filter on top of the view (Todoist query). */
+  filter?: string;
+}
+
+/** Order and visibility of configurable item lists (sidebar, menus). */
+export interface OrderedItems {
+  order?: string[];
+  hidden?: string[];
+}
+
+/** Synced TaskCraft preferences. */
+export interface TaskSettings {
+  /** Route of the start page (default "/tasks/today"). */
+  startPage?: string;
+  /** 0 = Sunday, 1 = Monday. */
+  weekStart?: 0 | 1;
+  /** Sidebar navigation entries. */
+  sidebar?: OrderedItems;
+  /** Task context menu entries. */
+  taskMenu?: OrderedItems;
+  /** Display options per view key ("today", "upcoming", "project:<id>", …). */
+  views?: Record<string, TaskViewConfig>;
+  /** Quick add: default project, smart date recognition. */
+  quickAdd?: { defaultProjectId?: string; smartDates?: boolean };
+  /** Names of p1–p4 (index 0 = p1). */
+  priorityNames?: [string, string, string, string];
+}
+
 /** Names of all synchronised collections. */
 export type CollectionName =
   | 'rems'
@@ -873,7 +1094,15 @@ export type CollectionName =
   | 'habitEntries'
   | 'focusSessions'
   | 'focusCategories'
-  | 'focusTimers';
+  | 'focusTimers'
+  | 'tasks'
+  | 'taskProjects'
+  | 'taskSections'
+  | 'taskLabels'
+  | 'taskFilters'
+  | 'taskComments'
+  | 'taskReminders'
+  | 'taskEvents';
 
 /** Maps every collection name to its record type. */
 export interface CollectionTypes {
@@ -891,4 +1120,12 @@ export interface CollectionTypes {
   focusSessions: FocusSession;
   focusCategories: FocusCategory;
   focusTimers: FocusTimer;
+  tasks: Task;
+  taskProjects: TaskProject;
+  taskSections: TaskSection;
+  taskLabels: TaskLabel;
+  taskFilters: TaskFilter;
+  taskComments: TaskComment;
+  taskReminders: TaskReminder;
+  taskEvents: TaskEvent;
 }

@@ -295,7 +295,9 @@
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(8, 9, 18, 0.55);
+  background: var(--backdrop, rgba(8, 9, 18, 0.55));
+  -webkit-backdrop-filter: blur(var(--backdrop-blur, 0px));
+  backdrop-filter: blur(var(--backdrop-blur, 0px));
   display: grid;
   place-items: center;
   z-index: 100;

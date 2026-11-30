@@ -219,6 +219,14 @@ export class ImportExportService {
       focusSessions: [...this.store.all('focusSessions')],
       focusCategories: [...this.store.all('focusCategories')],
       focusTimers: [...this.store.all('focusTimers')],
+      tasks: [...this.store.all('tasks')],
+      taskProjects: [...this.store.all('taskProjects')],
+      taskSections: [...this.store.all('taskSections')],
+      taskLabels: [...this.store.all('taskLabels')],
+      taskFilters: [...this.store.all('taskFilters')],
+      taskComments: [...this.store.all('taskComments')],
+      taskReminders: [...this.store.all('taskReminders')],
+      taskEvents: [...this.store.all('taskEvents')],
     });
   }
 
