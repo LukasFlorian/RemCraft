@@ -23,8 +23,12 @@ export interface Release {
 export const RELEASES: Release[] = [
   {
     id: '2026-11-30b',
-    title: t('Account menu at the bottom of the sidebar'),
+    title: t('Your own design, settings as an overlay'),
     items: [
+      t(
+        'Settings → Theme: colour profiles (e.g. Nord, Paper, Midnight, Todoist), light/dark, accent colour, contrast, backdrop strength, corners, font and text size.',
+      ),
+      t('Settings open as an overlay above the page you are on, with a search.'),
       t(
         "Your account is now at the bottom of the sidebar: one click opens settings, sync, backup, what's new and sign-out.",
       ),

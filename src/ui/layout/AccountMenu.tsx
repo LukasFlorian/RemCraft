@@ -28,6 +28,7 @@ import { downloadText } from '../hooks/useFilePicker';
 import { selectSettings } from '@data/selectors';
 import { useSelector } from '../app/context';
 import { showWhatsNew } from '../whatsnew/WhatsNew';
+import { useOpenSettings } from '../pages/settings/SettingsPage';
 import { t } from '@core/i18n';
 
 /**
@@ -61,6 +62,7 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void }): ReactN
   const toast = useToast();
   const betaTester = useSelector((s) => selectSettings(s).betaTester ?? false);
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const openSettings = useOpenSettings();
   const name = accountName(account.user?.email);
   const go = (path: string): void => {
     navigate(path);
@@ -78,15 +80,13 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void }): ReactN
 
   const entries: MenuEntry[] = [
     {
-      heading: (
-        <span className="account-menu-email">{account.user?.email ?? t('Local only')}</span>
-      ),
+      heading: <span className="account-menu-email">{account.user?.email ?? t('Local only')}</span>,
     },
     {
       label: t('Settings'),
       icon: <Settings size={15} />,
       hint: '⌘,',
-      onSelect: () => go('/settings'),
+      onSelect: () => openSettings(),
     },
     ...(account.user
       ? [
@@ -100,7 +100,7 @@ export function AccountMenu({ onNavigate }: { onNavigate?: () => void }): ReactN
           {
             label: account.configured ? t('Sign in') : t('Set up sync'),
             icon: <LogIn size={15} />,
-            onSelect: () => go('/settings'),
+            onSelect: () => openSettings('account'),
           },
         ]),
     {

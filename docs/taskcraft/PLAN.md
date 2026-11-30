@@ -391,3 +391,8 @@ tests green, 390 px checked, release note if user-visible (only when promoted fr
   with a lead word or dot). Configurable: sidebar entries (order/visibility), task menu
   (order/visibility), display options per view. ADR-001 in `adr-001-collections.md`.
   Next: WP0.5 spikes, finish WP1.4/1.5/1.7, then M2 (Upcoming calendar grid, filters, search).
+- 2026-11-30: Appearance per app (`settings.appearance`: colour profile, mode, accent, contrast,
+  backdrop, corners, font, text size; RemCraft and TaskCraft separately or shared). TaskCraft
+  defaults to the Todoist charcoal profile with red accent and accent-tinted active navigation.
+  Settings are an overlay (`?settings=<section>` on any route, search, groups General /
+  RemCraft / TaskCraft); new TaskCraft section (start page, quick add, priority names, resets).

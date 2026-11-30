@@ -718,3 +718,21 @@ mark.qa-duration {
     padding-bottom: 90px;
   }
 }
+
+/* TaskCraft navigation like Todoist: the active entry in the accent tint. */
+:root[data-app='taskcraft'] .sidebar .nav-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+:root[data-app='taskcraft'] .sidebar .nav-item.active svg {
+  color: var(--accent);
+}
+
+:root[data-app='taskcraft'] .tasks-add-btn {
+  color: var(--accent);
+}
+
+:root[data-app='taskcraft'] .tasks-fab {
+  background: var(--accent);
+}

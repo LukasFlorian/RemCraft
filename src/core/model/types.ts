@@ -492,12 +492,37 @@ export interface Exam {
 export type DailyGoalMode = 'exam-and-active' | 'all-due' | 'custom-number';
 
 /** User preferences (synchronised across devices). */
+/** Look of one app (RemCraft or TaskCraft), all optional (defaults per app). */
+export interface AppearanceProfile {
+  /** Colour profile id (see `PALETTES` in the UI). */
+  palette?: string;
+  mode?: 'dark' | 'light' | 'system';
+  /** Accent colour (hex). */
+  accent?: string;
+  contrast?: 'low' | 'normal' | 'high';
+  /** Strength of the dimmed, blurred backdrop behind dialogs (0..1). */
+  backdrop?: number;
+  corners?: 'sharp' | 'medium' | 'round';
+  font?: 'system' | 'inter' | 'rounded' | 'serif' | 'mono';
+  textSize?: 'small' | 'normal' | 'large';
+}
+
+/** Appearance of both apps. */
+export interface AppearanceSettings {
+  remcraft?: AppearanceProfile;
+  taskcraft?: AppearanceProfile;
+  /** Use the RemCraft profile for TaskCraft too. */
+  shared?: boolean;
+}
+
 export interface Settings {
   id: 'settings';
   /** Newest release note ("Was ist neu") the user has seen (synced across devices). */
   whatsNewSeen?: string;
   /** The user tests beta features (the stable app then links to the beta app). */
   betaTester?: boolean;
+  /** Colour profiles and interface style per app (synced). */
+  appearance?: AppearanceSettings;
   /** TaskCraft preferences (synced). */
   tasks?: TaskSettings;
   /** Focus timer preferences (synced). */

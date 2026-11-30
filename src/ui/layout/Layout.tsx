@@ -6,7 +6,7 @@ import type { ReactNode } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { Menu as MenuIcon } from 'lucide-react';
 import { useModals } from '../app/modals';
-import { useApp } from '../app/context';
+import { useApp, useSelector } from '../app/context';
 import { useHotkeys } from '../hooks/useHotkeys';
 import { useHabitReminders } from '../habits/useHabitReminders';
 import { useLocalState } from '../hooks/useLocalState';
@@ -20,8 +20,11 @@ import { feature } from '../app/channel';
 import { t } from '@core/i18n';
 import { LanguageSync } from '../app/LanguageSync';
 import { FocusBar } from '../focus/FocusBar';
-import { useAppShortcuts } from './AppSwitcher';
+import { appOf, useAppShortcuts } from './AppSwitcher';
+import { useAppearance } from '../theme/appearance';
+import { selectSettings } from '@data/selectors';
 import { QuickAddHost } from '../tasks/QuickAdd';
+import { rememberPage, SettingsOverlay, useOpenSettings } from '../pages/settings/SettingsPage';
 import type { BarEdge } from '../focus/FocusBar';
 import { useFocusTicker, useFocusTimer } from '../focus/useFocus';
 
@@ -44,11 +47,22 @@ export function Layout(): ReactNode {
   const focusTimer = useFocusTimer();
   const showBar = feature('focus') && Boolean(focusTimer);
 
+  const openSettings = useOpenSettings();
+  // Remember the page below the settings overlay (for #/settings/... links).
+  useEffect(() => {
+    if (!location.pathname.startsWith('/settings'))
+      rememberPage(location.pathname + location.search);
+  }, [location.pathname, location.search]);
+
   // Close the mobile drawer on navigation.
   useEffect(() => setMobileOpen(false), [location.pathname, setMobileOpen]);
 
   useHabitReminders();
   useAppShortcuts();
+  // Colour profile and interface style of the app shown (RemCraft or TaskCraft).
+  const appearance = useSelector((s) => selectSettings(s).appearance);
+  const theme = useSelector((s) => selectSettings(s).theme);
+  useAppearance(appearance, feature('taskcraft') ? appOf(location.pathname) : 'remcraft', theme);
   useHotkeys(
     {
       'mod+k': (e) => {
@@ -63,7 +77,7 @@ export function Layout(): ReactNode {
       },
       'mod+,': (e) => {
         e.preventDefault();
-        navigate('/settings');
+        openSettings();
       },
       'mod+p': (e) => {
         e.preventDefault();
@@ -127,7 +141,8 @@ export function Layout(): ReactNode {
         <EditToolbar />
         <GlobalModals />
         <WhatsNew />
-      {feature('taskcraft') && <QuickAddHost />}
+        <SettingsOverlay />
+        {feature('taskcraft') && <QuickAddHost />}
       </div>
     </div>
   );
