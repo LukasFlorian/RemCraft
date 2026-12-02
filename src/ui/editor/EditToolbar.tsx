@@ -2,6 +2,9 @@
  * Bottom toolbar while editing (like RemNote's): flashcard types, heading,
  * todo, image, table, all commands and undo. Especially useful on touch
  * devices without a keyboard.
+ *
+ * The bar can be dragged anywhere by its grip (position remembered per
+ * device); a double click on the grip puts it back at the bottom centre.
  */
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
@@ -10,6 +13,7 @@ import {
   ArrowDown,
   ArrowUp,
   CheckSquare,
+  GripVertical,
   Heading,
   Image,
   Layers,
@@ -20,6 +24,7 @@ import {
   IndentDecrease,
 } from 'lucide-react';
 import { useApp } from '../app/context';
+import { useLocalState } from '../hooks/useLocalState';
 import { Menu } from '../components/Menu';
 import type { MenuEntry } from '../components/Menu';
 import { COMMAND_GROUPS, COMMANDS } from './commands';
@@ -37,6 +42,16 @@ export function EditToolbar(): ReactNode {
   const cardRef = useRef<HTMLButtonElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
   const { pathname } = useLocation();
+  const barRef = useRef<HTMLDivElement>(null);
+  /** Top-left corner in viewport pixels after the user moved the bar (null = default). */
+  const [pos, setPos] = useLocalState<{ x: number; y: number } | null>('editToolbar.pos', null);
+  // Keep a moved bar on screen when the window shrinks.
+  const [viewport, setViewport] = useState({ w: window.innerWidth, h: window.innerHeight });
+  useEffect(() => {
+    const onResize = (): void => setViewport({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
   // Re-checks whether the focused editor is still on screen when the page changes.
   const [, recheck] = useState(0);
   useEffect(() => {
@@ -97,8 +112,54 @@ export function EditToolbar(): ReactNode {
     </button>
   );
 
+  /** Drags the bar by its grip (pointer events: mouse, pen and touch). */
+  const onGripDown = (e: React.PointerEvent): void => {
+    const bar = barRef.current;
+    if (!bar) return;
+    e.preventDefault();
+    const rect = bar.getBoundingClientRect();
+    const dx = e.clientX - rect.left;
+    const dy = e.clientY - rect.top;
+    const move = (ev: PointerEvent): void =>
+      setPos({ x: ev.clientX - dx, y: ev.clientY - dy });
+    const up = (): void => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+  };
+  // Clamped position (the bar never leaves the screen).
+  const width = barRef.current?.offsetWidth ?? 0;
+  const height = barRef.current?.offsetHeight ?? 0;
+  const style: React.CSSProperties | undefined = pos
+    ? {
+        left: Math.max(0, Math.min(pos.x, viewport.w - width)),
+        top: Math.max(0, Math.min(pos.y, viewport.h - height)),
+        bottom: 'auto',
+        transform: 'none',
+      }
+    : undefined;
+
   return (
-    <div className="edit-toolbar" role="toolbar" aria-label={t('Editing tools')}>
+    <div
+      ref={barRef}
+      className={`edit-toolbar${pos ? ' is-moved' : ''}`}
+      style={style}
+      role="toolbar"
+      aria-label={t('Editing tools')}
+    >
+      <span
+        className="edit-toolbar-grip"
+        role="separator"
+        aria-label={t('Move the toolbar (double-click: back to the bottom)')}
+        title={t('Move the toolbar (double-click: back to the bottom)')}
+        onPointerDown={onGripDown}
+        onMouseDown={(e) => e.preventDefault()}
+        onDoubleClick={() => setPos(null)}
+      >
+        <GripVertical size={16} />
+      </span>
       {button(
         t('Flashcard'),
         <Layers size={17} />,

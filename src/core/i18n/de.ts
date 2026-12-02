@@ -457,6 +457,7 @@ export const DE: Record<string, string> = {
   'Editing a card while practising: only this card in the editor, and the keyboard stays open while typing.':
     'Karte beim Üben bearbeiten: nur noch diese Karte im Editor, und die Tastatur bleibt beim Tippen offen.',
   'Editing tools': 'Bearbeitungswerkzeuge',
+  'Move the toolbar (double-click: back to the bottom)': 'Leiste verschieben (Doppelklick: zurück nach unten)',
   Email: 'E-Mail',
   'Email me a magic link': 'Magic Link per E-Mail senden',
   'Email:': 'E-Mail:',

@@ -810,9 +810,14 @@ mark.hl-purple {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
+  /* Narrow screens: never wider than the screen, scroll sideways instead. */
+  max-width: calc(100vw - 16px);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .edit-toolbar button {
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -856,4 +861,21 @@ body.is-block-selecting,
 body.is-block-selecting * {
   user-select: none !important;
   -webkit-user-select: none !important;
+}
+
+/* Grip to move the editing toolbar out of the way. */
+.edit-toolbar-grip {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg-elevated);
+  display: grid;
+  place-items: center;
+  padding: 0 2px;
+  color: var(--text-faint, var(--text-muted));
+  cursor: grab;
+  touch-action: none;
+}
+.edit-toolbar-grip:active {
+  cursor: grabbing;
 }
