@@ -1,7 +1,7 @@
-# Focus timer (beta)
+# Focus timer
 
-A Pomodoro timer after FocusKit (sidebar → **Fokus**, only in the beta app until the feature is
-promoted, see [development.md](development.md#beta-channel)).
+A Pomodoro timer after FocusKit (sidebar → **Fokus**). Linking sessions to TaskCraft tasks is only
+in the beta app while TaskCraft is in beta.
 
 ## Features
 

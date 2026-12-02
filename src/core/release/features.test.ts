@@ -3,9 +3,16 @@ import { betaFeatures, isFeatureEnabled, parseChannel } from './features';
 
 describe('feature flags', () => {
   it('shows beta features only in the beta channel', () => {
-    expect(isFeatureEnabled('habits', 'beta')).toBe(true);
-    expect(isFeatureEnabled('habits', 'stable')).toBe(false);
-    expect(betaFeatures().map((f) => f.name)).toContain('habits');
+    expect(isFeatureEnabled('taskcraft', 'beta')).toBe(true);
+    expect(isFeatureEnabled('taskcraft', 'stable')).toBe(false);
+    expect(betaFeatures().map((f) => f.name)).toContain('taskcraft');
+  });
+
+  it('shows stable features in both channels', () => {
+    expect(isFeatureEnabled('habits', 'stable')).toBe(true);
+    expect(isFeatureEnabled('focus', 'stable')).toBe(true);
+    expect(isFeatureEnabled('fileDrop', 'stable')).toBe(true);
+    expect(betaFeatures().map((f) => f.name)).toEqual(['taskcraft']);
   });
 
   it('parses the channel', () => {

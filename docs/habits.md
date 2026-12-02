@@ -1,7 +1,7 @@
-# Habits (beta)
+# Habits
 
-A habit tracker inside RemCraft (sidebar → **Gewohnheiten**, only in the beta app until the
-feature is promoted, see [development.md](development.md#beta-channel)).
+A habit tracker inside RemCraft (sidebar → **Gewohnheiten**). Tracking by completed TaskCraft
+tasks is only in the beta app while TaskCraft is in beta.
 
 ## Features
 

@@ -28,21 +28,21 @@ export interface FeatureInfo {
 /** All flagged features. Promote by setting `status: 'stable'`. */
 export const FEATURES = {
   habits: {
-    status: 'beta',
+    status: 'stable',
     title: t('Habits'),
     description: t(
       'Habits with a year grid, goals per day/week/month, streaks, statistics, notes, reminders and share cards.',
     ),
   },
   fileDrop: {
-    status: 'beta',
+    status: 'stable',
     title: t('Drag files in'),
     description: t(
       'Simply drag PDFs, cards (.cards.json), Markdown, CSV, shares, images and other files into the sidebar, onto folders, documents or an open lecture.',
     ),
   },
   focus: {
-    status: 'beta',
+    status: 'stable',
     title: t('Focus timer'),
     description: t(
       'Pomodoro routines with breaks, alarm, categories, a timeline and statistics. A running session shows as a status bar you can drag to any screen edge.',

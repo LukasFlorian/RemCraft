@@ -1871,4 +1871,11 @@ export const DE: Record<string, string> = {
   'Focus on it': 'Darauf fokussieren',
   'Focus on {name}': 'Auf {name} fokussieren',
   'goal reached': 'Ziel erreicht',
+  'Habits, focus timer and dragging files in': 'Gewohnheiten, Fokus-Timer und Dateien hineinziehen',
+  'Habits (sidebar): build or quit habits with a year grid, goals per day/week/month, streaks, statistics, notes, reminders and share cards. Days can also count themselves: reviewed cards or focus minutes (optionally one category).':
+    'Gewohnheiten (Seitenleiste): Gewohnheiten aufbauen oder abgewöhnen, mit Jahresraster, Zielen pro Tag/Woche/Monat, Serien, Statistik, Notizen, Erinnerungen und Teilen-Karten. Tage können sich auch selbst zählen: wiederholte Karten oder Fokusminuten (auf Wunsch nur eine Kategorie).',
+  'Focus timer (sidebar): Pomodoro routines with breaks, alarm, categories, timeline and statistics. A running session shows as a status bar you can drag to any screen edge; the target button in a document links the session to it.':
+    'Fokus-Timer (Seitenleiste): Pomodoro-Routinen mit Pausen, Wecker, Kategorien, Zeitleiste und Statistik. Eine laufende Sitzung erscheint als Statusleiste, die du an jeden Bildschirmrand ziehen kannst; der Ziel-Button im Dokument verknüpft die Sitzung damit.',
+  'Drag files in: drop PDFs, cards, Markdown, CSV, shares or images onto the sidebar, a folder, a document or an open lecture.':
+    'Dateien hineinziehen: PDFs, Karten, Markdown, CSV, Freigaben oder Bilder auf die Seitenleiste, einen Ordner, ein Dokument oder eine geöffnete Vorlesung ziehen.',
 };
