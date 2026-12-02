@@ -12,7 +12,7 @@ describe('feature flags', () => {
     expect(isFeatureEnabled('habits', 'stable')).toBe(true);
     expect(isFeatureEnabled('focus', 'stable')).toBe(true);
     expect(isFeatureEnabled('fileDrop', 'stable')).toBe(true);
-    expect(betaFeatures().map((f) => f.name)).toEqual(['taskcraft']);
+    expect(betaFeatures().map((f) => f.name)).toEqual(['taskcraft', 'remLabels', 'splitLayout']);
   });
 
   it('parses the channel', () => {

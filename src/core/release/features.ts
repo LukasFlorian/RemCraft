@@ -55,6 +55,20 @@ export const FEATURES = {
       'A task manager inside RemCraft (switch apps at the top of the sidebar): inbox, today, projects, quick add with date recognition. Today shows what to study, your habits and exams; tasks link to documents and to the focus timer. Work in progress.',
     ),
   },
+  remLabels: {
+    status: 'beta',
+    title: t('Labels for Rems'),
+    description: t(
+      'Rems carry labels: "Own notes" and "Imported" are assigned automatically, and you can add your own (Labels… in the command menu, or click a label). The notes of a slide show your own notes first and imported cards below.',
+    ),
+  },
+  splitLayout: {
+    status: 'beta',
+    title: t('Split layout for lectures'),
+    description: t(
+      'Arrange the lecture widgets like editor groups in VS Code: drag a widget header onto another widget - near an edge splits that pane, the middle swaps them, the outer edges of the board span the whole side. Borders resize smoothly.',
+    ),
+  },
 } satisfies Record<string, FeatureInfo>;
 
 /** Name of a flagged feature. */

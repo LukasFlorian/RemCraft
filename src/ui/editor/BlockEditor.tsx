@@ -14,7 +14,8 @@ import { EditorView } from 'prosemirror-view';
 import type { NodeView } from 'prosemirror-view';
 import type { Node as PMNode } from 'prosemirror-model';
 import { DELIMITERS, separatorGlyph } from '@core/cards/delimiters';
-import type { RemId } from '@core/model/types';
+import type { Rem, RemId } from '@core/model/types';
+import type { InsertPosition } from '@data/services/rems';
 import { toPlainText } from '@core/richtext/ops';
 import { newId } from '@core/util/ids';
 import type { RemCraftApp } from '@data/app';
@@ -26,6 +27,7 @@ import {
   backspaceAtStart,
   deleteRems,
   indent,
+  moveRem,
   outdent,
   splitRem,
   toggleCollapsed,
@@ -316,7 +318,7 @@ export function BlockEditor({
           if (mod && e.shiftKey) {
             e.preventDefault();
             const offset = caretOffset(v);
-            if (up ? app.rems.moveUp(remId) : app.rems.moveDown(remId))
+            if (moveRem(envRef.current, remId, up ? -1 : 1))
               controller.focus(instance, remId, offset);
             return true;
           }
@@ -393,6 +395,23 @@ export function BlockEditor({
       return true;
     }
 
+    /**
+     * Where pasted Rems go, at the caret's nesting level: before the Rem when
+     * the caret is at its very start, as first children when the Rem shows
+     * children (what is directly below the caret), otherwise right after it.
+     */
+    function pastePosition(v: EditorView, current: Rem, blank: boolean): InsertPosition {
+      const { $from, empty } = v.state.selection;
+      const atStart = empty && $from.parentOffset === 0 && $from.index(0) === 0;
+      if (atStart && !blank) {
+        const prev = app.rems.previousSibling(current.id);
+        return { parentId: current.parentId, afterId: prev?.id ?? null };
+      }
+      if (!blank && !current.collapsed && app.store.children(current.id).length > 0)
+        return { parentId: current.id, afterId: null };
+      return { parentId: current.parentId, afterId: current.id };
+    }
+
     /** Paste: multi-line text (and RemNote syntax) becomes Rems; images are uploaded. */
     function onPaste(v: EditorView, e: ClipboardEvent): boolean {
       const files = [...(e.clipboardData?.files ?? [])].filter((f) => f.type.startsWith('image/'));
@@ -415,7 +434,7 @@ export function BlockEditor({
       const current = app.store.get(remId);
       if (!current) return true;
       const blank = v.state.doc.textContent === '' && v.state.doc.firstChild?.childCount === 0;
-      const created = app.io.pasteAt({ parentId: current.parentId, afterId: remId }, text);
+      const created = app.io.pasteAt(pastePosition(v, current, blank), text);
       if (blank && !app.store.children(remId).length) app.rems.delete([remId]);
       const last = created[created.length - 1];
       if (last) controller.focus(instance, last.id, 'end');

@@ -82,7 +82,7 @@ import { openQuickAdd } from '../tasks/common';
 import { isoDate, DAY } from '@core/util/time';
 import { insertInline, toggleMark } from './BlockEditor';
 import type { EditorController } from './controller';
-import { deleteRems, indent, outdent, toggleCollapsed } from './actions';
+import { deleteRems, indent, moveRem, outdent, toggleCollapsed } from './actions';
 import { schema } from './schema';
 import { t as tr } from '@core/i18n';
 
@@ -877,7 +877,8 @@ export const COMMANDS: SlashCommand[] = [
     label: tr('Move up'),
     icon: ArrowUpToLine,
     hint: '⌘⇧↑',
-    run: (c, r) => void c.app.rems.moveUp(r.id),
+    run: (c, r) =>
+      void moveRem({ app: c.app, controller: c.controller, instance: c.instance }, r.id, -1),
   },
   {
     id: 'move-down',
@@ -885,7 +886,8 @@ export const COMMANDS: SlashCommand[] = [
     label: tr('Move down'),
     icon: ArrowDownToLine,
     hint: '⌘⇧↓',
-    run: (c, r) => void c.app.rems.moveDown(r.id),
+    run: (c, r) =>
+      void moveRem({ app: c.app, controller: c.controller, instance: c.instance }, r.id, 1),
   },
   {
     id: 'collapse',
@@ -932,6 +934,15 @@ export const COMMANDS: SlashCommand[] = [
         content: toPlainText(r.text),
         links: [{ remId: r.isDocument ? r.id : (documentOf(c.app, r.id) ?? r.id) }],
       }),
+  },
+  {
+    id: 'labels',
+    group: tr('Hierarchy'),
+    label: tr('Labels…'),
+    icon: Tag,
+    keywords: 'label own notes imported mark',
+    available: () => feature('remLabels'),
+    run: (c, r) => c.controller.setLabelMenu({ instance: c.instance, remId: r.id }),
   },
   {
     id: 'pin',

@@ -381,7 +381,8 @@
   aspect-ratio: 1;
 }
 
-.focus-clock svg {
+/* Only the ring itself: icons inside the clock text keep their own size. */
+.focus-clock > svg {
   position: absolute;
   inset: 0;
   width: 100%;

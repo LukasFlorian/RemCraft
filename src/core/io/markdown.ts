@@ -179,6 +179,11 @@ export interface ExportOptions {
   indent?: number;
   /** Include the root Rems themselves (otherwise only their children). */
   includeRoot?: boolean;
+  /**
+   * Export only these Rems (keeping their relative nesting); descendants
+   * outside the set are left out. Default: whole subtrees.
+   */
+  only?: ReadonlySet<RemId>;
 }
 
 /**
@@ -243,7 +248,12 @@ export function exportMarkdown(
     lines.push(`${pad}- ${first}`);
     // Multi-line blocks (code) keep their lines aligned under the bullet.
     for (const l of rest) lines.push(`${pad}  ${l}`);
-    for (const child of graph.children(rem.id)) emit(child, depth + 1);
+    for (const child of graph.children(rem.id)) visit(child, depth + 1);
+  };
+  /** Emits a Rem if it is part of the export, otherwise only its included descendants. */
+  const visit = (rem: Rem, depth: number): void => {
+    if (!options.only || options.only.has(rem.id)) emit(rem, depth);
+    else for (const child of graph.children(rem.id)) visit(child, depth);
   };
   for (const id of rootIds) {
     const root = graph.get(id);

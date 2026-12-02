@@ -114,6 +114,16 @@ export class Transaction {
     return p ? (p.after as RecordOf<K> | undefined) : this.store.getRecord(collection, id);
   }
 
+  /** Rems written by this transaction (created, moved or edited) below a parent. */
+  pendingChildren(parentId: string | null): RecordOf<'rems'>[] {
+    const out: RecordOf<'rems'>[] = [];
+    for (const change of this.pending.values()) {
+      const after = change.after as RecordOf<'rems'> | undefined;
+      if (change.collection === 'rems' && after && after.parentId === parentId) out.push(after);
+    }
+    return out;
+  }
+
   /** Creates or replaces a record. */
   put<K extends CollectionName>(collection: K, record: RecordOf<K>): RecordOf<K> {
     const stamped = this.options.keepTimestamps

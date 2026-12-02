@@ -810,9 +810,14 @@ mark.hl-purple {
   background: var(--bg-elevated);
   border: 1px solid var(--border);
   box-shadow: var(--shadow);
+  /* Narrow screens: never wider than the screen, scroll sideways instead. */
+  max-width: calc(100vw - 16px);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .edit-toolbar button {
+  flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -849,4 +854,83 @@ mark.hl-purple {
   border-radius: 6px;
   background: color-mix(in srgb, var(--accent) 22%, transparent);
   transition: background 0.6s;
+}
+
+/* While a drag turns into a block selection, no text gets selected. */
+body.is-block-selecting,
+body.is-block-selecting * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+/* Grip to move the editing toolbar out of the way. */
+.edit-toolbar-grip {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: var(--bg-elevated);
+  display: grid;
+  place-items: center;
+  padding: 0 2px;
+  color: var(--text-faint, var(--text-muted));
+  cursor: grab;
+  touch-action: none;
+}
+.edit-toolbar-grip:active {
+  cursor: grabbing;
+}
+
+/* Rem labels ("Imported", custom labels). */
+.label-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+  flex: none;
+}
+.label-chip {
+  border: 1px solid color-mix(in srgb, var(--label-color) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--label-color) 14%, transparent);
+  color: var(--label-color);
+  font-size: 11px;
+  line-height: 1.5;
+  padding: 0 7px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.label-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--label-color);
+  color: var(--label-color);
+}
+
+/* Group headers when own notes and imported cards are shown separately. */
+.outliner-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 10px 0 2px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.outliner-group-head:first-child {
+  margin-top: 0;
+}
+.label-row {
+  gap: 8px;
+  align-items: center;
+}
+.label-row .select {
+  width: 110px;
+  flex: none;
 }

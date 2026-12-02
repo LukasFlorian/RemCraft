@@ -6,6 +6,7 @@ import type { Node as PMNode } from 'prosemirror-model';
 import type { RemCraftApp } from '@data/app';
 import type { Rem, RemId } from '@core/model/types';
 import { isEmpty } from '@core/richtext/ops';
+import { originOf } from '@core/labels/labels';
 import type { CaretRequest, EditorController } from './controller';
 import { docToPatch } from './convert';
 import type { RemContentPatch } from './convert';
@@ -165,12 +166,56 @@ export function appendRem(env: EditorEnv): void {
   env.controller.focus(env.instance, rem.id, 'start');
 }
 
-/** Copies Rems as RemNote-compatible Markdown to the clipboard. */
-export async function copyRems(env: EditorEnv, ids: RemId[]): Promise<void> {
-  const md = env.app.io.exportMarkdown(ids);
+/**
+ * Copies the selected Rems as RemNote-compatible Markdown to the clipboard.
+ *
+ * Only the selected Rems are copied (nested Rems only when they are selected
+ * too); children hidden in a collapsed selected Rem come along, since they
+ * cannot be selected on their own.
+ *
+ * @param env Editor environment.
+ * @param ids Selected Rems in display order.
+ * @param subtrees Copy whole subtrees (cut: everything that gets deleted).
+ */
+export async function copyRems(env: EditorEnv, ids: RemId[], subtrees = false): Promise<void> {
+  const { store } = env.app;
+  const only = new Set<RemId>(ids);
+  const addHidden = (id: RemId): void => {
+    for (const child of store.children(id)) {
+      only.add(child.id);
+      addHidden(child.id);
+    }
+  };
+  for (const id of ids) if (subtrees || store.get(id)?.collapsed) addHidden(id);
+  // Top-level Rems of the selection; the rest is nested below them.
+  const roots = ids.filter((id) => {
+    let p = store.get(id)?.parentId ?? null;
+    while (p) {
+      if (only.has(p)) return false;
+      p = store.get(p)?.parentId ?? null;
+    }
+    return true;
+  });
+  const md = env.app.io.exportMarkdown(roots, true, only);
   try {
     await navigator.clipboard.writeText(md);
   } catch {
     // Clipboard permission denied - ignore.
   }
+}
+
+/**
+ * Moves a Rem one position up or down. In an outliner that groups own notes
+ * and imported Rems, top-level Rems move within their group.
+ *
+ * @returns True when the Rem moved.
+ */
+export function moveRem(env: EditorEnv, remId: RemId, delta: -1 | 1): boolean {
+  const { app, controller, instance } = env;
+  const rem = app.store.get(remId);
+  if (!rem) return false;
+  const grouped = controller.isGrouped(instance) && rem.parentId === controller.rootOf(instance);
+  const origin = originOf(rem);
+  const same = grouped ? (r: Rem): boolean => originOf(r) === origin : undefined;
+  return delta < 0 ? app.rems.moveUp(remId, same) : app.rems.moveDown(remId, same);
 }

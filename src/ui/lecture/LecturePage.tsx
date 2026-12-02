@@ -44,6 +44,10 @@ import { useApp, useNow, useRem, useSelector } from '../app/context';
 import { useToast } from '../components/Toast';
 import { useController } from '../editor/controller';
 import { Outliner } from '../editor/Outliner';
+import { group, leaf } from '@core/layout/splitTree';
+import type { SplitNode } from '@core/layout/splitTree';
+import { SplitBoard } from './SplitBoard';
+import { feature } from '../app/channel';
 import { useHotkeys } from '../hooks/useHotkeys';
 import { useLocalState } from '../hooks/useLocalState';
 import { AssistantPanel } from './AssistantPanel';
@@ -68,7 +72,7 @@ import {
   useLectureState,
 } from './useLecture';
 import { useDeckPdf, useDeckSlides, useUpToDateTitles } from './useSlides';
-import type { WidgetRect } from './WidgetBoard';
+import type { Widget, WidgetRect } from './WidgetBoard';
 import { WidgetBoard } from './WidgetBoard';
 import { fileDropAttr } from '../import/fileDrop';
 import { t as tr } from '@core/i18n';
@@ -84,6 +88,17 @@ const DEFAULT_LAYOUT: Record<string, WidgetRect> = {
   cards: { x: 0, y: 5, w: 5, h: 19 },
   kpis: { x: 5, y: 15, w: 13, h: 9 },
 };
+
+/** Default split layout (beta): the same arrangement as the grid default. */
+const DEFAULT_SPLIT: SplitNode = group(
+  'row',
+  [
+    group('col', [leaf('prev'), leaf('cards')], [5 / 24, 19 / 24]),
+    group('col', [leaf('current'), leaf('kpis')], [15 / 24, 9 / 24]),
+    group('col', [leaf('next'), leaf('notes')], [5 / 24, 19 / 24]),
+  ],
+  [5 / 24, 13 / 24, 6 / 24],
+);
 
 /** The lecture page. */
 export function LecturePage(): ReactNode {
@@ -134,6 +149,12 @@ function LectureView({ deckId }: { deckId: RemId }): ReactNode {
   const running = state ? isRunning(state) : false;
   // Widget layout: one layout for all lectures, synced across devices.
   const syncedLayout = useSelector((s) => selectSettings(s).lectureLayout);
+  const syncedSplit = useSelector((s) => selectSettings(s).lectureSplit);
+  const saveSplit = (tree: SplitNode | null): void =>
+    app.store.transact(
+      (tx) => void tx.put('settings', { ...selectSettings(app.store), lectureSplit: tree }),
+      { undoable: false },
+    );
   const saveLayout = (layout: Record<string, WidgetRect>): void =>
     app.store.transact(
       (tx) => void tx.put('settings', { ...selectSettings(app.store), lectureLayout: layout }),
@@ -363,7 +384,14 @@ function LectureView({ deckId }: { deckId: RemId }): ReactNode {
 
   const notesWidget = (
     <div ref={notesRef} className="slide-notes">
-      {slide ? <Outliner rootId={slide.id} /> : <div className="faint">{tr('No slide.')}</div>}
+      {slide ? (
+        <Outliner
+          rootId={slide.id}
+          groupByOrigin={feature('remLabels') && cfg.groupNotesByOrigin !== false}
+        />
+      ) : (
+        <div className="faint">{tr('No slide.')}</div>
+      )}
     </div>
   );
 
@@ -429,6 +457,41 @@ function LectureView({ deckId }: { deckId: RemId }): ReactNode {
       {tr('Numbers appear once a lecture is running.')}
     </div>
   );
+
+  /** The widgets of the board (grid or split layout). */
+  const boardWidgets: Widget[] = [
+    {
+      id: 'prev',
+      title: tr('Previous'),
+      render: () => (
+        <div className="clickable-slide" onClick={() => go(index - 1)}>
+          <SlideView deckId={deckId} slide={slides[index - 1]} width={300} />
+        </div>
+      ),
+    },
+    {
+      id: 'current',
+      title: tr('Slide {0}', { '0': index + 1 }),
+      render: () => currentWidget,
+    },
+    {
+      id: 'next',
+      title: tr('Next'),
+      render: () => (
+        <div className="clickable-slide" onClick={() => go(index + 1)}>
+          <SlideView deckId={deckId} slide={slides[index + 1]} width={300} />
+        </div>
+      ),
+    },
+    { id: 'notes', title: tr('Notes'), render: () => notesWidget },
+    { id: 'focus', title: tr('Focus'), render: () => focusWidget },
+    {
+      id: 'cards',
+      title: tr('Cards'),
+      render: () => <SlideCards slideId={slide?.id} deckSlideIds={slideIds} />,
+    },
+    { id: 'kpis', title: tr('Numbers'), render: () => kpiWidget },
+  ];
 
   return (
     <div
@@ -564,6 +627,16 @@ function LectureView({ deckId }: { deckId: RemId }): ReactNode {
             <div className="focus-slide">{currentWidget}</div>
             <div className="focus-notes">{notesWidget}</div>
           </div>
+        ) : feature('splitLayout') ? (
+          <SplitBoard
+            storageKey="lecture.split.v1"
+            synced={syncedSplit}
+            onSyncedChange={saveSplit}
+            defaults={DEFAULT_SPLIT}
+            editing={editingLayout}
+            onEditingChange={setEditingLayout}
+            widgets={boardWidgets}
+          />
         ) : (
           <WidgetBoard
             storageKey="lecture.layout.v3"
@@ -572,39 +645,7 @@ function LectureView({ deckId }: { deckId: RemId }): ReactNode {
             defaults={DEFAULT_LAYOUT}
             editing={editingLayout}
             onEditingChange={setEditingLayout}
-            widgets={[
-              {
-                id: 'prev',
-                title: tr('Previous'),
-                render: () => (
-                  <div className="clickable-slide" onClick={() => go(index - 1)}>
-                    <SlideView deckId={deckId} slide={slides[index - 1]} width={300} />
-                  </div>
-                ),
-              },
-              {
-                id: 'current',
-                title: tr('Slide {0}', { '0': index + 1 }),
-                render: () => currentWidget,
-              },
-              {
-                id: 'next',
-                title: tr('Next'),
-                render: () => (
-                  <div className="clickable-slide" onClick={() => go(index + 1)}>
-                    <SlideView deckId={deckId} slide={slides[index + 1]} width={300} />
-                  </div>
-                ),
-              },
-              { id: 'notes', title: tr('Notes'), render: () => notesWidget },
-              { id: 'focus', title: tr('Focus'), render: () => focusWidget },
-              {
-                id: 'cards',
-                title: tr('Cards'),
-                render: () => <SlideCards slideId={slide?.id} deckSlideIds={slideIds} />,
-              },
-              { id: 'kpis', title: tr('Numbers'), render: () => kpiWidget },
-            ]}
+            widgets={boardWidgets}
           />
         )}
         {assistant.open && (

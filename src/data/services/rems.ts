@@ -7,7 +7,7 @@
  */
 import { ancestors, walkSubtree } from '@core/model/graph';
 import { createRem } from '@core/model/factories';
-import { orderBetween, ordersBetween } from '@core/model/ordering';
+import { compareOrder, orderBetween, ordersBetween } from '@core/model/ordering';
 import type { Rem, RemId, RichText, Timestamp } from '@core/model/types';
 import type { ReplaceChange } from '@core/edit/findReplace';
 import { concat, richTextEqual, rt, toPlainText } from '@core/richtext/ops';
@@ -98,15 +98,53 @@ export class RemService {
     return i === -1 ? undefined : siblings[i + 1];
   }
 
-  /** Order key for inserting at a position. */
-  private orderAt(tx: Transaction | null, pos: InsertPosition): string {
-    const siblings = this.store.children(pos.parentId);
-    if (pos.afterId === undefined)
-      return orderBetween(siblings[siblings.length - 1]?.order ?? null, null);
-    if (pos.afterId === null) return orderBetween(null, siblings[0]?.order ?? null);
+  /**
+   * Neighbouring order keys of an insert position: the new Rems get keys
+   * strictly between `lo` and `hi`.
+   *
+   * Siblings that share an order key (cards of older imports, concurrent
+   * edits on two devices) are renumbered first, keeping their visible order.
+   * Without that, a Rem inserted "between" two equal keys would end up at
+   * the end of the list (e.g. pasting or moving a Rem up silently failing).
+   *
+   * @param tx Transaction to write renumbered keys to.
+   * @param pos Insert position.
+   * @param exclude Rems to ignore as siblings (the ones being moved).
+   * @returns Lower and upper bound (`null` = open).
+   */
+  slotBounds(
+    tx: Transaction,
+    pos: InsertPosition,
+    exclude: readonly RemId[] = [],
+  ): [string | null, string | null] {
+    // Current siblings, including Rems created or moved earlier in this transaction.
+    const byId = new Map<RemId, Rem>();
+    for (const r of this.store.children(pos.parentId)) {
+      const current = tx.get('rems', r.id); // undefined = deleted in this transaction
+      if (current) byId.set(r.id, current);
+    }
+    for (const r of tx.pendingChildren(pos.parentId)) byId.set(r.id, r);
+    const siblings: Rem[] = [...byId.values()]
+      .filter((r) => r.parentId === pos.parentId && !exclude.includes(r.id))
+      .sort(compareOrder);
+    // Repair non-increasing keys once, in display order.
+    if (siblings.some((r, i) => i > 0 && siblings[i - 1]!.order >= r.order)) {
+      const keys = ordersBetween(null, null, siblings.length);
+      siblings.forEach((r, i) => {
+        siblings[i] = tx.update('rems', r.id, { order: keys[i]! }) ?? { ...r, order: keys[i]! };
+      });
+    }
+    if (pos.afterId === undefined) return [siblings.at(-1)?.order ?? null, null];
+    if (pos.afterId === null) return [null, siblings[0]?.order ?? null];
     const i = siblings.findIndex((r) => r.id === pos.afterId);
-    const after = tx?.get('rems', pos.afterId) ?? siblings[i];
-    return orderBetween(after?.order ?? null, siblings[i + 1]?.order ?? null);
+    if (i === -1) return [siblings.at(-1)?.order ?? null, null];
+    return [siblings[i]!.order, siblings[i + 1]?.order ?? null];
+  }
+
+  /** Order key for inserting one Rem at a position. */
+  private orderAt(tx: Transaction, pos: InsertPosition): string {
+    const [lo, hi] = this.slotBounds(tx, pos);
+    return orderBetween(lo, hi);
   }
 
   // =========================================================================
@@ -275,21 +313,8 @@ export class RemService {
     }
     this.store.transact((tx) => {
       const moving = ids.filter((id) => tx.get('rems', id));
-      // Siblings at the destination, excluding the moved Rems themselves.
-      const siblings = this.store.children(pos.parentId).filter((r) => !moving.includes(r.id));
-      let lo: string | null;
-      let hi: string | null;
-      if (pos.afterId === undefined) {
-        lo = siblings[siblings.length - 1]?.order ?? null;
-        hi = null;
-      } else if (pos.afterId === null) {
-        lo = null;
-        hi = siblings[0]?.order ?? null;
-      } else {
-        const i = siblings.findIndex((r) => r.id === pos.afterId);
-        lo = siblings[i]?.order ?? null;
-        hi = siblings[i + 1]?.order ?? null;
-      }
+      // Neighbours at the destination, excluding the moved Rems themselves.
+      const [lo, hi] = this.slotBounds(tx, pos, moving);
       const orders = ordersBetween(lo, hi, moving.length);
       moving.forEach((id, k) =>
         tx.update('rems', id, { parentId: pos.parentId, order: orders[k]! }),
@@ -322,21 +347,34 @@ export class RemService {
     return this.move(ids, { parentId: parent.parentId, afterId: parent.id });
   }
 
-  /** Moves a Rem one position up among its siblings. */
-  moveUp(id: RemId): boolean {
+  /**
+   * Moves a Rem one position up among its siblings.
+   *
+   * @param id The Rem.
+   * @param same Only siblings passing this count (e.g. the same group when
+   *   an outliner shows own notes and imported cards separately).
+   */
+  moveUp(id: RemId, same: (r: Rem) => boolean = () => true): boolean {
     const rem = this.store.get(id);
-    const prev = this.previousSibling(id);
-    if (!rem || !prev) return false;
-    const before = this.previousSibling(prev.id);
-    return this.move([id], { parentId: rem.parentId, afterId: before?.id ?? null });
+    if (!rem) return false;
+    const siblings = this.store.children(rem.parentId);
+    const i = siblings.findIndex((r) => r.id === id);
+    let j = i - 1;
+    while (j >= 0 && !same(siblings[j]!)) j--;
+    if (i <= 0 || j < 0) return false;
+    return this.move([id], { parentId: rem.parentId, afterId: siblings[j - 1]?.id ?? null });
   }
 
-  /** Moves a Rem one position down among its siblings. */
-  moveDown(id: RemId): boolean {
+  /** Moves a Rem one position down among its siblings (see {@link moveUp}). */
+  moveDown(id: RemId, same: (r: Rem) => boolean = () => true): boolean {
     const rem = this.store.get(id);
-    const next = this.nextSibling(id);
-    if (!rem || !next) return false;
-    return this.move([id], { parentId: rem.parentId, afterId: next.id });
+    if (!rem) return false;
+    const siblings = this.store.children(rem.parentId);
+    const i = siblings.findIndex((r) => r.id === id);
+    let j = i + 1;
+    while (j < siblings.length && !same(siblings[j]!)) j++;
+    if (i === -1 || j >= siblings.length) return false;
+    return this.move([id], { parentId: rem.parentId, afterId: siblings[j]!.id });
   }
 
   /**

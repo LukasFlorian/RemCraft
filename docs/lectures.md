@@ -31,6 +31,13 @@ the service is `app.lectures` (`src/data/services/lectures.ts`); the UI in `src/
    notes, focus, cards, KPIs), pen/marker/eraser/text boxes on slides, flags _wichtig/unklar_,
    questions (`? …`), "I drifted off" (A), recall check-ins every _n_ minutes, time outside
    the app, goal and 3-point summary. `?` shows all shortcuts.
+   _Split layout (beta)_: the widgets form a split tree like VS Code's editor groups
+   (`core/layout/splitTree.ts`, `ui/lecture/SplitBoard.tsx`): drop a widget header near an edge
+   of another widget to split it there, in its middle to swap, at the board's outer edge to span
+   that side; borders resize continuously. Insert/swap reach every arrangement from every other
+   one (property test in `splitTree.test.ts`).
+   _Labels (beta)_: the notes widget lists own notes first and imported cards below
+   (`groupNotesByOrigin`, Settings → Lectures).
 3. **Cards next to the slide**: the cards widget quizzes the cards and explanations of the
    current slide; answers are real reviews.
 4. **Card files**: a `*.cards.json` (format `remcraft-cards`, see below) is imported on the deck

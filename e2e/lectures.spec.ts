@@ -202,7 +202,7 @@ test('dialogs cover the resize edges of the lecture widgets', async ({ page }) =
   // At the centre of every widget edge, the topmost element belongs to the dialog layer.
   const onTop = await page.evaluate<
     boolean[]
-  >(`[...document.querySelectorAll('.widget-edge')].map((edge) => {
+  >(`[...document.querySelectorAll('.widget-edge, .split-sash')].map((edge) => {
     const r = edge.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) return true;
     const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
@@ -210,4 +210,63 @@ test('dialogs cover the resize edges of the lecture widgets', async ({ page }) =
   })`);
   expect(onTop.length).toBeGreaterThan(0);
   expect(onTop.every(Boolean)).toBe(true);
+});
+
+test('slide notes show own notes first and imported cards below; labels can change', async ({
+  page,
+}) => {
+  const notes = page.locator('[data-w="notes"]');
+  await expect(notes.getByTestId('notes-group-own')).toBeVisible();
+  await expect(notes.getByTestId('notes-group-imported')).toBeVisible();
+  // The own note comes before the imported group header.
+  const own = notes.getByText('Analogie: im Nebel bergab gehen');
+  const ownBox = await own.boundingBox();
+  const headBox = await notes.getByTestId('notes-group-imported').boundingBox();
+  expect(ownBox!.y).toBeLessThan(headBox!.y);
+
+  // Mark the own note as imported via the command menu: the own group disappears.
+  await own.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' /labels');
+  await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', { name: 'Imported' }).click();
+  await expect(notes.getByTestId('notes-group-own')).toHaveCount(0);
+});
+
+test('split layout: dropping a widget near an edge splits that pane, borders resize', async ({
+  page,
+}) => {
+  const notes = page.locator('[data-w="notes"]');
+  const current = page.locator('[data-w="current"]');
+  const box = (await current.boundingBox())!;
+  // Drag the notes header onto the lower part of the current slide.
+  const head = (await notes.locator('.widget-head').boundingBox())!;
+  await page.mouse.move(head.x + 40, head.y + head.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(head.x + 60, head.y + 20, { steps: 3 });
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.92, { steps: 10 });
+  await expect(page.locator('.split-drop-preview')).toBeVisible();
+  await page.mouse.up();
+  // Notes now sit directly below the slide, in the same column, sharing its width.
+  const n = (await notes.boundingBox())!;
+  const c = (await current.boundingBox())!;
+  expect(Math.abs(n.x - c.x)).toBeLessThan(2);
+  expect(Math.abs(n.width - c.width)).toBeLessThan(2);
+  expect(n.y).toBeGreaterThan(c.y + c.height - 2);
+
+  // The border between them moves smoothly (by pixels, not grid steps).
+  const between = (await page.locator('.split-col > .split-sash').evaluateAll((els, y) => {
+    const hit = els
+      .map((el) => el.getBoundingClientRect())
+      .find((r) => Math.abs(r.top - (y as number)) < 12);
+    return hit ? { x: hit.left + hit.width / 2, y: hit.top + hit.height / 2 } : null;
+  }, n.y))!;
+  expect(between).not.toBeNull();
+  await page.mouse.move(between.x, between.y);
+  await page.mouse.down();
+  await page.mouse.move(between.x, between.y - 37, { steps: 5 });
+  await page.mouse.up();
+  const after = (await notes.boundingBox())!;
+  expect(Math.round(n.y - after.y)).toBeGreaterThanOrEqual(35);
+  expect(Math.round(n.y - after.y)).toBeLessThanOrEqual(39);
 });

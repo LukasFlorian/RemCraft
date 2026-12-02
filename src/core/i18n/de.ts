@@ -407,6 +407,7 @@ export const DE: Record<string, string> = {
   'done today': 'heute erledigt',
   'Double-click to edit': 'Doppelklicken zum Bearbeiten',
   Down: 'Runter',
+  Up: 'Hoch',
   Download: 'Herunterladen',
   'Download failed: file not found': 'Download fehlgeschlagen: Datei nicht gefunden',
   'Download full backup (JSON)': 'Vollständiges Backup herunterladen (JSON)',
@@ -456,6 +457,8 @@ export const DE: Record<string, string> = {
   'Editing a card while practising: only this card in the editor, and the keyboard stays open while typing.':
     'Karte beim Üben bearbeiten: nur noch diese Karte im Editor, und die Tastatur bleibt beim Tippen offen.',
   'Editing tools': 'Bearbeitungswerkzeuge',
+  'Move the toolbar (double-click: back to the bottom)':
+    'Leiste verschieben (Doppelklick: zurück nach unten)',
   Email: 'E-Mail',
   'Email me a magic link': 'Magic Link per E-Mail senden',
   'Email:': 'E-Mail:',
@@ -1878,4 +1881,42 @@ export const DE: Record<string, string> = {
     'Fokus-Timer (Seitenleiste): Pomodoro-Routinen mit Pausen, Wecker, Kategorien, Zeitleiste und Statistik. Eine laufende Sitzung erscheint als Statusleiste, die du an jeden Bildschirmrand ziehen kannst; der Ziel-Button im Dokument verknüpft die Sitzung damit.',
   'Drag files in: drop PDFs, cards, Markdown, CSV, shares or images onto the sidebar, a folder, a document or an open lecture.':
     'Dateien hineinziehen: PDFs, Karten, Markdown, CSV, Freigaben oder Bilder auf die Seitenleiste, einen Ordner, ein Dokument oder eine geöffnete Vorlesung ziehen.',
+  'Own notes': 'Eigene Notizen',
+  Imported: 'Importiert',
+  'Labels for Rems': 'Labels für Rems',
+  'Rems carry labels: "Own notes" and "Imported" are assigned automatically, and you can add your own (Labels… in the command menu, or click a label). The notes of a slide show your own notes first and imported cards below.':
+    'Rems tragen Labels: „Eigene Notizen“ und „Importiert“ werden automatisch vergeben, eigene kannst du hinzufügen (Labels… im Befehlsmenü oder Klick auf ein Label). Die Notizen einer Folie zeigen deine eigenen Notizen zuerst und importierte Karten darunter.',
+  'Labels…': 'Labels…',
+  Origin: 'Herkunft',
+  'New label…': 'Neues Label…',
+  'New label': 'Neues Label',
+  'Manage labels': 'Labels verwalten',
+  'Imported cards get the label "Imported" automatically, everything you write is an own note. Add your own labels with Labels… in the command menu of a Rem.':
+    'Importierte Karten bekommen automatisch das Label „Importiert“, alles, was du selbst schreibst, ist eine eigene Notiz. Eigene Labels fügst du über Labels… im Befehlsmenü eines Rems hinzu.',
+  'Delete label {name}': 'Label {name} löschen',
+  'Delete label {name}?': 'Label {name} löschen?',
+  'Rems keep their content; only the label disappears.':
+    'Die Rems behalten ihren Inhalt, nur das Label verschwindet.',
+  'Notes of a slide: own notes first, imported cards below':
+    'Notizen einer Folie: eigene Notizen zuerst, importierte Karten darunter',
+  'own notes imported tags mark': 'eigene notizen importiert tags markieren',
+  'Split layout for lectures': 'Geteiltes Layout für Vorlesungen',
+  'Arrange the lecture widgets like editor groups in VS Code: drag a widget header onto another widget - near an edge splits that pane, the middle swaps them, the outer edges of the board span the whole side. Borders resize smoothly.':
+    'Ordne die Vorlesungs-Widgets wie Editorgruppen in VS Code an: Zieh die Kopfzeile eines Widgets auf ein anderes – nahe einer Kante wird dieses Fenster geteilt, in der Mitte tauschen beide den Platz, an den Außenkanten nimmt es die ganze Seite ein. Ränder lassen sich stufenlos verschieben.',
+  'Drag onto another widget to split it or swap places':
+    'Auf ein anderes Widget ziehen, um es zu teilen oder den Platz zu tauschen',
+  'Drag a header onto another widget: near an edge splits it, the middle swaps. Drag borders to resize.':
+    'Kopfzeile auf ein anderes Widget ziehen: nahe einer Kante teilt es, die Mitte tauscht. Ränder ziehen ändert die Größe.',
+  'All widgets are hidden.': 'Alle Widgets sind ausgeblendet.',
+  'Smoother editing': 'Flüssigeres Bearbeiten',
+  'Select several Rems by dragging: press inside a Rem and drag onto others - they get selected as whole blocks.':
+    'Mehrere Rems durch Ziehen markieren: in einem Rem drücken und auf andere ziehen – sie werden als ganze Blöcke markiert.',
+  'Copying selected Rems copies only those (nested Rems only if selected too); pasting goes right where the caret is, at its level.':
+    'Kopieren markierter Rems kopiert nur diese (verschachtelte nur, wenn sie mitmarkiert sind); Einfügen landet genau am Cursor, auf seiner Ebene.',
+  'Moving Rems up and down now also works between imported cards.':
+    'Rems hoch- und runterschieben klappt jetzt auch zwischen importierten Karten.',
+  'The editing toolbar can be dragged anywhere by its grip (double-click puts it back).':
+    'Die Bearbeitungsleiste lässt sich am Griff überallhin ziehen (Doppelklick setzt sie zurück).',
+  'Focus timer: the break icon no longer covers the timer.':
+    'Fokus-Timer: Das Pausen-Symbol verdeckt den Timer nicht mehr.',
 };

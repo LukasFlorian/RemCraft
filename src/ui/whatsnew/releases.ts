@@ -22,6 +22,21 @@ export interface Release {
 /** All releases, newest first. */
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-02b',
+    title: t('Smoother editing'),
+    items: [
+      t(
+        'Select several Rems by dragging: press inside a Rem and drag onto others - they get selected as whole blocks.',
+      ),
+      t(
+        'Copying selected Rems copies only those (nested Rems only if selected too); pasting goes right where the caret is, at its level.',
+      ),
+      t('Moving Rems up and down now also works between imported cards.'),
+      t('The editing toolbar can be dragged anywhere by its grip (double-click puts it back).'),
+      t('Focus timer: the break icon no longer covers the timer.'),
+    ],
+  },
+  {
     id: '2026-12-02a',
     title: t('Habits, focus timer and dragging files in'),
     items: [
