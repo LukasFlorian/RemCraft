@@ -120,8 +120,7 @@ export function EditToolbar(): ReactNode {
     const rect = bar.getBoundingClientRect();
     const dx = e.clientX - rect.left;
     const dy = e.clientY - rect.top;
-    const move = (ev: PointerEvent): void =>
-      setPos({ x: ev.clientX - dx, y: ev.clientY - dy });
+    const move = (ev: PointerEvent): void => setPos({ x: ev.clientX - dx, y: ev.clientY - dy });
     const up = (): void => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);

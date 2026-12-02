@@ -10,6 +10,7 @@
  * All records are plain JSON-serialisable objects so that they can be stored
  * in IndexedDB and synchronised to Supabase without mapping layers.
  */
+import type { SplitNode } from '../layout/splitTree';
 
 /** Unique identifier of a Rem. */
 export type RemId = string;
@@ -546,6 +547,8 @@ export interface Settings {
   focus?: FocusSettings;
   /** Rem labels: custom ones plus renamed/recoloured built-in ones (synced). */
   remLabels?: RemLabel[];
+  /** Split layout of the lecture widgets (beta; `null` = all hidden), synced. */
+  lectureSplit?: SplitNode | null;
   /** Widget layout of the lecture view, the same for every lecture (synced). */
   lectureLayout?: Record<string, { x: number; y: number; w: number; h: number; hidden?: boolean }>;
   /** Interface language (synced; each device follows it). */

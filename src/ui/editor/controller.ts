@@ -276,6 +276,16 @@ export class EditorController {
   }
 }
 
+/** What an outliner tells its blocks (available during the first render). */
+export interface OutlinerInfo {
+  rootId: RemId;
+  /** Top-level Rems are grouped by origin (own notes, imported). */
+  grouped: boolean;
+}
+
+/** Context of the surrounding outliner. */
+export const OutlinerContext = createContext<OutlinerInfo | null>(null);
+
 /** React context of the controller. */
 export const ControllerContext = createContext<EditorController | null>(null);
 

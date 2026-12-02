@@ -5,7 +5,7 @@
  * each one is an *instance* with its own root, so keyboard navigation stays
  * inside the outliner the user is working in.
  */
-import { Fragment, useEffect, useId, useRef } from 'react';
+import { Fragment, useEffect, useId, useMemo, useRef } from 'react';
 import { IMPORTED, OWN, splitByOrigin } from '@core/labels/labels';
 import type { ReactNode } from 'react';
 import type { RemId } from '@core/model/types';
@@ -14,7 +14,7 @@ import { useApp, useChildren, useRem } from '../app/context';
 import { isEditableTarget, isMod } from '../hooks/useHotkeys';
 import { appendRem, copyRems, deleteRems, indent, moveRem, outdent } from './actions';
 import type { EditorEnv } from './actions';
-import { useController } from './controller';
+import { OutlinerContext, useController } from './controller';
 import { useLabels } from './labels';
 import { RemBlock } from './RemBlock';
 import type { ChildMode } from './RemBlock';
@@ -50,6 +50,10 @@ export function Outliner({ rootId, embedded, only, groupByOrigin }: OutlinerProp
   /** Display name of a (possibly renamed) built-in label. */
   const labelName = (id: string): string => labels.find((l) => l.id === id)?.name ?? id;
 
+  const info = useMemo(
+    () => ({ rootId, grouped: Boolean(groupByOrigin) }),
+    [rootId, groupByOrigin],
+  );
   const ref = useRef<HTMLDivElement>(null);
   const hasRoot = root !== undefined;
 
@@ -220,50 +224,56 @@ export function Outliner({ rootId, embedded, only, groupByOrigin }: OutlinerProp
         ];
 
   return (
-    <div ref={ref} className={`outliner${embedded ? ' is-embedded' : ''}`} data-instance={instance}>
-      {groups.map(({ key, title, rems }) => (
-        <Fragment key={key}>
-          {title && (
-            <div className="outliner-group-head" data-testid={`notes-group-${key}`}>
-              <span>{title}</span>
-              <span className="faint">{rems.length}</span>
-            </div>
-          )}
-          {rems.map((child) =>
-            only && child.id !== only ? null : (
-              <RemBlock
-                key={child.id}
-                remId={child.id}
-                instance={instance}
-                parentMode={mode}
-                index={children.indexOf(child)}
-                depth={0}
-              />
-            ),
-          )}
-        </Fragment>
-      ))}
-      {!embedded && (
-        <div
-          className="outliner-tail"
-          onMouseDown={(e) => {
-            e.preventDefault();
-            appendRem({ app, controller, instance });
-          }}
-        >
-          {children.length === 0 && (
-            <span className="faint">{t('Click here or press Enter to start writing…')}</span>
-          )}
-        </div>
-      )}
-      {embedded && !only && children.length === 0 && (
-        <div
-          className="outliner-tail is-small"
-          onMouseDown={(e) => (e.preventDefault(), appendRem({ app, controller, instance }))}
-        >
-          <span className="faint">{t('Empty - click to add')}</span>
-        </div>
-      )}
-    </div>
+    <OutlinerContext.Provider value={info}>
+      <div
+        ref={ref}
+        className={`outliner${embedded ? ' is-embedded' : ''}`}
+        data-instance={instance}
+      >
+        {groups.map(({ key, title, rems }) => (
+          <Fragment key={key}>
+            {title && (
+              <div className="outliner-group-head" data-testid={`notes-group-${key}`}>
+                <span>{title}</span>
+                <span className="faint">{rems.length}</span>
+              </div>
+            )}
+            {rems.map((child) =>
+              only && child.id !== only ? null : (
+                <RemBlock
+                  key={child.id}
+                  remId={child.id}
+                  instance={instance}
+                  parentMode={mode}
+                  index={children.indexOf(child)}
+                  depth={0}
+                />
+              ),
+            )}
+          </Fragment>
+        ))}
+        {!embedded && (
+          <div
+            className="outliner-tail"
+            onMouseDown={(e) => {
+              e.preventDefault();
+              appendRem({ app, controller, instance });
+            }}
+          >
+            {children.length === 0 && (
+              <span className="faint">{t('Click here or press Enter to start writing…')}</span>
+            )}
+          </div>
+        )}
+        {embedded && !only && children.length === 0 && (
+          <div
+            className="outliner-tail is-small"
+            onMouseDown={(e) => (e.preventDefault(), appendRem({ app, controller, instance }))}
+          >
+            <span className="faint">{t('Empty - click to add')}</span>
+          </div>
+        )}
+      </div>
+    </OutlinerContext.Provider>
   );
 }

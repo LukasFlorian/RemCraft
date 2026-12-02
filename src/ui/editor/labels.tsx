@@ -2,6 +2,7 @@
  * Rem labels in the outliner: chips next to a Rem and the label menu
  * (origin "Own notes"/"Imported" plus custom labels). See `core/labels`.
  */
+import { useContext } from 'react';
 import type { ReactNode } from 'react';
 import { Check, Plus, Settings2 } from 'lucide-react';
 import {
@@ -25,7 +26,7 @@ import { Menu } from '../components/Menu';
 import type { MenuEntry } from '../components/Menu';
 import { REM_COLORS } from '../components/RemIcon';
 import { useOpenSettings } from '../pages/settings/SettingsPage';
-import { useController, useControllerState } from './controller';
+import { OutlinerContext, useController, useControllerState } from './controller';
 import { t } from '@core/i18n';
 
 /** Colours handed out to new labels in turn. */
@@ -91,12 +92,13 @@ export function LabelChips({ rem, instance }: { rem: Rem; instance: string }): R
   const controller = useController();
   const labels = useLabels();
   const parent = useSelector((s) => (rem.parentId ? s.get(rem.parentId) : undefined));
+  const outliner = useContext(OutlinerContext);
   if (!feature('remLabels')) return null;
   const parentOf = (r: Rem): Rem | undefined =>
     r.parentId ? app.store.get(r.parentId) : undefined;
   const imported = effectiveOrigin(rem, parentOf) === IMPORTED;
   const parentImported = parent ? effectiveOrigin(parent, parentOf) === IMPORTED : false;
-  const groupedTop = controller.isGrouped(instance) && rem.parentId === controller.rootOf(instance);
+  const groupedTop = Boolean(outliner?.grouped) && rem.parentId === outliner?.rootId;
   const shown: RemLabel[] = [];
   if (imported && !parentImported && !groupedTop) {
     const l = labels.find((x) => x.id === IMPORTED);

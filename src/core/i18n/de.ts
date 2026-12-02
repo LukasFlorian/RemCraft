@@ -1900,4 +1900,23 @@ export const DE: Record<string, string> = {
   'Notes of a slide: own notes first, imported cards below':
     'Notizen einer Folie: eigene Notizen zuerst, importierte Karten darunter',
   'own notes imported tags mark': 'eigene notizen importiert tags markieren',
+  'Split layout for lectures': 'Geteiltes Layout für Vorlesungen',
+  'Arrange the lecture widgets like editor groups in VS Code: drag a widget header onto another widget - near an edge splits that pane, the middle swaps them, the outer edges of the board span the whole side. Borders resize smoothly.':
+    'Ordne die Vorlesungs-Widgets wie Editorgruppen in VS Code an: Zieh die Kopfzeile eines Widgets auf ein anderes – nahe einer Kante wird dieses Fenster geteilt, in der Mitte tauschen beide den Platz, an den Außenkanten nimmt es die ganze Seite ein. Ränder lassen sich stufenlos verschieben.',
+  'Drag onto another widget to split it or swap places':
+    'Auf ein anderes Widget ziehen, um es zu teilen oder den Platz zu tauschen',
+  'Drag a header onto another widget: near an edge splits it, the middle swaps. Drag borders to resize.':
+    'Kopfzeile auf ein anderes Widget ziehen: nahe einer Kante teilt es, die Mitte tauscht. Ränder ziehen ändert die Größe.',
+  'All widgets are hidden.': 'Alle Widgets sind ausgeblendet.',
+  'Smoother editing': 'Flüssigeres Bearbeiten',
+  'Select several Rems by dragging: press inside a Rem and drag onto others - they get selected as whole blocks.':
+    'Mehrere Rems durch Ziehen markieren: in einem Rem drücken und auf andere ziehen – sie werden als ganze Blöcke markiert.',
+  'Copying selected Rems copies only those (nested Rems only if selected too); pasting goes right where the caret is, at its level.':
+    'Kopieren markierter Rems kopiert nur diese (verschachtelte nur, wenn sie mitmarkiert sind); Einfügen landet genau am Cursor, auf seiner Ebene.',
+  'Moving Rems up and down now also works between imported cards.':
+    'Rems hoch- und runterschieben klappt jetzt auch zwischen importierten Karten.',
+  'The editing toolbar can be dragged anywhere by its grip (double-click puts it back).':
+    'Die Bearbeitungsleiste lässt sich am Griff überallhin ziehen (Doppelklick setzt sie zurück).',
+  'Focus timer: the break icon no longer covers the timer.':
+    'Fokus-Timer: Das Pausen-Symbol verdeckt den Timer nicht mehr.',
 };

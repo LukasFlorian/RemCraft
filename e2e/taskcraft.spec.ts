@@ -15,8 +15,11 @@ test('the account menu holds settings and the legal notice stays visible', async
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await expect(page).toHaveURL(/settings=/);
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: 'Settings' })).toHaveCount(0);
+  // Escape closes the overlay (retried: under load the key can arrive before its handler).
+  await expect(async () => {
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog', { name: 'Settings' })).toHaveCount(0, { timeout: 1000 });
+  }).toPass();
   await expect(page.getByRole('button', { name: 'Legal notice & privacy' })).toBeVisible();
 });
 

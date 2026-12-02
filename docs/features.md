@@ -29,7 +29,7 @@ menu, Flashcards home/Cards/Stats/Exams, import dialog).
 | ----------------------------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------- |
 | Outliner editing (Enter, Tab, Shift+Tab, Backspace merge, arrows) | ✅     |                                                                                                     |
 | Collapse/expand, move up/down, drag & drop                        | ✅     |                                                                                                     |
-| Block selection (Esc, Shift+↑↓, Tab, ⌫, ⌘C/⌘X/⌘D)                 | ✅     |                                                                                                     |
+| Block selection (Esc, Shift+↑↓, Tab, ⌫, ⌘C/⌘X/⌘D)                 | ✅     | Also by dragging from a Rem's text onto others; ⌘C copies only the selected Rems                    |
 | Undo / redo (text and structure)                                  | ✅     | One history for all edits                                                                           |
 | Slash menu with RemNote categories                                | ✅     | Data-driven command list                                                                            |
 | Bold, italic, underline, strikethrough, inline code, links        | ✅     | Markdown shortcuts `**x**`, `` `x` ``                                                               |
@@ -52,8 +52,9 @@ menu, Flashcards home/Cards/Stats/Exams, import dialog).
 | Audio recording                                                   | ✅     | MediaRecorder                                                                                       |
 | Drawing canvas                                                    | 🟡     | Pen/marker/eraser on slides                                                                         |
 | Columns layout                                                    | ⏳     |                                                                                                     |
-| Paste multi-line text → Rems with cards                           | ✅     | Same syntax as import                                                                               |
-| Mobile toolbar                                                    | ✅     | Flashcard, Heading, Todo, Image, Table, More, Undo                                                  |
+| Paste multi-line text → Rems with cards                           | ✅     | Same syntax as import; lands at the caret, on its level                                             |
+| Labels: own notes vs. imported, custom labels (beta)              | ✅     | Automatic origin label, label menu (Labels…), settings section; `core/labels`                       |
+| Mobile toolbar                                                    | ✅     | Flashcard, Heading, Todo, Image, Table, More, Undo; movable by its grip                             |
 
 ## Flashcards
 
