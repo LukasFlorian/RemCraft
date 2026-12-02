@@ -24,6 +24,7 @@ export const DEFAULT_LECTURE_SETTINGS: LectureSettings = {
   missedMinSeconds: 30,
   missedRatio: 0.3,
   longDwellSeconds: 180,
+  groupNotesByOrigin: true,
 };
 
 /** Per-slide observations. */

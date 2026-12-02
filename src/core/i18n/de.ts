@@ -457,7 +457,8 @@ export const DE: Record<string, string> = {
   'Editing a card while practising: only this card in the editor, and the keyboard stays open while typing.':
     'Karte beim Üben bearbeiten: nur noch diese Karte im Editor, und die Tastatur bleibt beim Tippen offen.',
   'Editing tools': 'Bearbeitungswerkzeuge',
-  'Move the toolbar (double-click: back to the bottom)': 'Leiste verschieben (Doppelklick: zurück nach unten)',
+  'Move the toolbar (double-click: back to the bottom)':
+    'Leiste verschieben (Doppelklick: zurück nach unten)',
   Email: 'E-Mail',
   'Email me a magic link': 'Magic Link per E-Mail senden',
   'Email:': 'E-Mail:',
@@ -1880,4 +1881,23 @@ export const DE: Record<string, string> = {
     'Fokus-Timer (Seitenleiste): Pomodoro-Routinen mit Pausen, Wecker, Kategorien, Zeitleiste und Statistik. Eine laufende Sitzung erscheint als Statusleiste, die du an jeden Bildschirmrand ziehen kannst; der Ziel-Button im Dokument verknüpft die Sitzung damit.',
   'Drag files in: drop PDFs, cards, Markdown, CSV, shares or images onto the sidebar, a folder, a document or an open lecture.':
     'Dateien hineinziehen: PDFs, Karten, Markdown, CSV, Freigaben oder Bilder auf die Seitenleiste, einen Ordner, ein Dokument oder eine geöffnete Vorlesung ziehen.',
+  'Own notes': 'Eigene Notizen',
+  Imported: 'Importiert',
+  'Labels for Rems': 'Labels für Rems',
+  'Rems carry labels: "Own notes" and "Imported" are assigned automatically, and you can add your own (Labels… in the command menu, or click a label). The notes of a slide show your own notes first and imported cards below.':
+    'Rems tragen Labels: „Eigene Notizen“ und „Importiert“ werden automatisch vergeben, eigene kannst du hinzufügen (Labels… im Befehlsmenü oder Klick auf ein Label). Die Notizen einer Folie zeigen deine eigenen Notizen zuerst und importierte Karten darunter.',
+  'Labels…': 'Labels…',
+  Origin: 'Herkunft',
+  'New label…': 'Neues Label…',
+  'New label': 'Neues Label',
+  'Manage labels': 'Labels verwalten',
+  'Imported cards get the label "Imported" automatically, everything you write is an own note. Add your own labels with Labels… in the command menu of a Rem.':
+    'Importierte Karten bekommen automatisch das Label „Importiert“, alles, was du selbst schreibst, ist eine eigene Notiz. Eigene Labels fügst du über Labels… im Befehlsmenü eines Rems hinzu.',
+  'Delete label {name}': 'Label {name} löschen',
+  'Delete label {name}?': 'Label {name} löschen?',
+  'Rems keep their content; only the label disappears.':
+    'Die Rems behalten ihren Inhalt, nur das Label verschwindet.',
+  'Notes of a slide: own notes first, imported cards below':
+    'Notizen einer Folie: eigene Notizen zuerst, importierte Karten darunter',
+  'own notes imported tags mark': 'eigene notizen importiert tags markieren',
 };

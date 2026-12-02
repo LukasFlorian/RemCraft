@@ -8,6 +8,7 @@ import { useApp, useSelector } from '../../app/context';
 import { Field, Switch } from '../../components/Controls';
 import { useLectureSettings } from '../../lecture/useLecture';
 import { t } from '@core/i18n';
+import { feature } from '../../app/channel';
 
 /** Lecture settings. */
 export function LectureSection(): ReactNode {
@@ -35,6 +36,13 @@ export function LectureSection(): ReactNode {
         onChange={(v) => set({ trackAway: v })}
         label={t('Measure time outside the app (other tab, other program, laptop closed)')}
       />
+      {feature('remLabels') && (
+        <Switch
+          checked={cfg.groupNotesByOrigin !== false}
+          onChange={(v) => set({ groupNotesByOrigin: v })}
+          label={t('Notes of a slide: own notes first, imported cards below')}
+        />
+      )}
       <div className="grid-3">
         {num(
           t('Quick check every … minutes'),

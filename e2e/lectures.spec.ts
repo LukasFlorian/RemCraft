@@ -211,3 +211,24 @@ test('dialogs cover the resize edges of the lecture widgets', async ({ page }) =
   expect(onTop.length).toBeGreaterThan(0);
   expect(onTop.every(Boolean)).toBe(true);
 });
+
+test('slide notes show own notes first and imported cards below; labels can change', async ({
+  page,
+}) => {
+  const notes = page.locator('[data-w="notes"]');
+  await expect(notes.getByTestId('notes-group-own')).toBeVisible();
+  await expect(notes.getByTestId('notes-group-imported')).toBeVisible();
+  // The own note comes before the imported group header.
+  const own = notes.getByText('Analogie: im Nebel bergab gehen');
+  const ownBox = await own.boundingBox();
+  const headBox = await notes.getByTestId('notes-group-imported').boundingBox();
+  expect(ownBox!.y).toBeLessThan(headBox!.y);
+
+  // Mark the own note as imported via the command menu: the own group disappears.
+  await own.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' /labels');
+  await page.keyboard.press('Enter');
+  await page.getByRole('menuitem', { name: 'Imported' }).click();
+  await expect(notes.getByTestId('notes-group-own')).toHaveCount(0);
+});

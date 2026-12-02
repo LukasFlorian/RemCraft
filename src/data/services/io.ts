@@ -11,6 +11,7 @@ import type { OutlineNode } from '@core/io/outline';
 import { parseOutline } from '@core/io/outline';
 import type { CollectionName, Rem, RemId } from '@core/model/types';
 import { rt } from '@core/richtext/ops';
+import { IMPORTED } from '@core/labels/labels';
 import type { RecordOf, Store, Transaction } from '../store/store';
 import type { InsertPosition, RemService } from './rems';
 
@@ -82,11 +83,14 @@ export class ImportExportService {
         bothDirections: csv?.bothDirections ?? false,
         now: this.store.clock.now(),
       });
-      for (const r of rems) tx.put('rems', r);
+      for (const r of rems) tx.put('rems', { ...r, labels: [IMPORTED] });
       return rems.length;
     }
     const nodes = format === 'opml' ? parseOpml(text) : parseOutline(text);
-    return this.insertOutline(tx, nodes, pos).length === 0 ? 0 : countRems(nodes);
+    // Imported content is labelled as such (own notes stay unlabelled).
+    return this.insertOutline(tx, nodes, pos, { labels: [IMPORTED] }).length === 0
+      ? 0
+      : countRems(nodes);
   }
 
   /** Converts outline nodes and writes the Rems. */
@@ -94,6 +98,7 @@ export class ImportExportService {
     tx: Transaction,
     nodes: readonly OutlineNode[],
     pos: InsertPosition,
+    extra: Partial<Rem> = {},
   ): Rem[] {
     // Neighbouring keys (siblings with equal keys are renumbered first).
     const [lo, hi] = this.rems.slotBounds(tx, pos);
@@ -108,7 +113,7 @@ export class ImportExportService {
       lo,
       hi,
     );
-    for (const r of created) tx.put('rems', r);
+    for (const r of created) tx.put('rems', { ...r, ...extra });
     return created.filter((r) => r.parentId === pos.parentId);
   }
 
@@ -191,11 +196,7 @@ export class ImportExportService {
    * @param includeRoot Include the roots themselves (otherwise only their children).
    * @param only Export only these Rems (relative nesting kept), not whole subtrees.
    */
-  exportMarkdown(
-    rootIds: readonly RemId[],
-    includeRoot = true,
-    only?: ReadonlySet<RemId>,
-  ): string {
+  exportMarkdown(rootIds: readonly RemId[], includeRoot = true, only?: ReadonlySet<RemId>): string {
     return exportMarkdown(this.store, rootIds, { includeRoot, ...(only ? { only } : {}) });
   }
 

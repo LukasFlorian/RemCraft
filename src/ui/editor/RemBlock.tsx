@@ -28,6 +28,7 @@ import {
 import { useController, useControllerState } from './controller';
 import { PlainBlockEditor } from './PlainBlockEditor';
 import { CardPopover } from './CardPopover';
+import { LabelChips, LabelMenu } from './labels';
 import { SlideView } from '../lecture/SlideView';
 import { t as tr, tn } from '@core/i18n';
 
@@ -376,6 +377,8 @@ export const RemBlock = memo(function RemBlock({
             {rem.embed && <EmbedView url={rem.embed.url} />}
           </div>
           <TagChips rem={rem} />
+          <LabelChips rem={rem} instance={instance} />
+          <LabelMenu rem={rem} instance={instance} anchor={rowRef.current} />
           {rem.editLater && <span className="badge badge-warning">{tr('edit later')}</span>}
           <CardBadge rem={rem} />
         </div>

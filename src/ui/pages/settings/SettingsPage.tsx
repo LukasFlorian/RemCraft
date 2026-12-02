@@ -10,6 +10,7 @@ import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from '
 import type { LucideIcon } from 'lucide-react';
 import {
   ArrowLeft,
+  Tag,
   Bot,
   CalendarCheck,
   Database,
@@ -34,6 +35,7 @@ import { DataSection } from './DataSection';
 import { FlashcardSection } from './FlashcardSection';
 import { GeneralSection } from './GeneralSection';
 import { IntegrationsSection } from './IntegrationsSection';
+import { LabelsSection } from './LabelsSection';
 import { LectureSection } from './LectureSection';
 import { SchedulerSection } from './SchedulerSection';
 import { ShortcutsSection } from './ShortcutsSection';
@@ -147,6 +149,15 @@ function sections(): Section[] {
       render: () => <LectureSection />,
     },
   ];
+  if (feature('remLabels'))
+    list.push({
+      id: 'labels',
+      label: t('Labels'),
+      icon: Tag,
+      group: rc,
+      keywords: t('own notes imported tags mark'),
+      render: () => <LabelsSection />,
+    });
   if (feature('taskcraft'))
     list.push({
       id: 'tasks',

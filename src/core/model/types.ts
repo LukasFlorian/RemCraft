@@ -293,6 +293,13 @@ export interface Rem {
   /** Origin of Rems imported from a `*.fokus.json` file (keeps progress on re-import). */
   fokus?: FokusOrigin;
 
+  // --- labels --------------------------------------------------------------
+  /**
+   * Label ids (see `core/labels`). The origin labels `own` / `imported` are
+   * derived when absent (imported = came from a card or file import).
+   */
+  labels?: string[];
+
   // --- sharing -----------------------------------------------------------------
   /** Shared space the Rem is synchronised in (absent = the owner's personal space). */
   spaceId?: string;
@@ -515,6 +522,16 @@ export interface AppearanceSettings {
   shared?: boolean;
 }
 
+/** A label that can be put on Rems, e.g. "Own notes" or "Exam relevant". */
+export interface RemLabel {
+  id: string;
+  name: string;
+  /** Palette key (`blue`, `green`, …). */
+  color: string;
+  /** Removed by the user (built-in labels cannot be deleted, only hidden). */
+  deleted?: boolean;
+}
+
 export interface Settings {
   id: 'settings';
   /** Newest release note ("Was ist neu") the user has seen (synced across devices). */
@@ -527,6 +544,8 @@ export interface Settings {
   tasks?: TaskSettings;
   /** Focus timer preferences (synced). */
   focus?: FocusSettings;
+  /** Rem labels: custom ones plus renamed/recoloured built-in ones (synced). */
+  remLabels?: RemLabel[];
   /** Widget layout of the lecture view, the same for every lecture (synced). */
   lectureLayout?: Record<string, { x: number; y: number; w: number; h: number; hidden?: boolean }>;
   /** Interface language (synced; each device follows it). */
@@ -703,6 +722,8 @@ export interface LectureSettings {
   missedRatio: number;
   /** Explained this long (and ≥ 1.5 × median) without a note → review (s). */
   longDwellSeconds: number;
+  /** Notes of a slide: own notes first, imported cards below, each under a small header. */
+  groupNotesByOrigin?: boolean;
 }
 
 // ---------------------------------------------------------------------------

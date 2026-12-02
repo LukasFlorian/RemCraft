@@ -44,6 +44,7 @@ import { useApp, useNow, useRem, useSelector } from '../app/context';
 import { useToast } from '../components/Toast';
 import { useController } from '../editor/controller';
 import { Outliner } from '../editor/Outliner';
+import { feature } from '../app/channel';
 import { useHotkeys } from '../hooks/useHotkeys';
 import { useLocalState } from '../hooks/useLocalState';
 import { AssistantPanel } from './AssistantPanel';
@@ -363,7 +364,14 @@ function LectureView({ deckId }: { deckId: RemId }): ReactNode {
 
   const notesWidget = (
     <div ref={notesRef} className="slide-notes">
-      {slide ? <Outliner rootId={slide.id} /> : <div className="faint">{tr('No slide.')}</div>}
+      {slide ? (
+        <Outliner
+          rootId={slide.id}
+          groupByOrigin={feature('remLabels') && cfg.groupNotesByOrigin !== false}
+        />
+      ) : (
+        <div className="faint">{tr('No slide.')}</div>
+      )}
     </div>
   );
 

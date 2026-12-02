@@ -8,6 +8,7 @@
  */
 import { createContext, useContext, useSyncExternalStore } from 'react';
 import type { EditorView } from 'prosemirror-view';
+import { splitByOrigin } from '@core/labels/labels';
 import type { RemId } from '@core/model/types';
 import type { Store } from '@data/store/store';
 
@@ -66,6 +67,8 @@ export interface ControllerState {
   popup: PopupState | null;
   dragging: RemId[] | null;
   drop: DropState | null;
+  /** Rem whose label menu is open (opened by the "Labels…" command). */
+  labelMenu: { instance: string; remId: RemId } | null;
 }
 
 /** Key handler registered by an open popup. */
@@ -79,11 +82,14 @@ export class EditorController {
     popup: null,
     dragging: null,
     drop: null,
+    labelMenu: null,
   };
   private readonly listeners = new Set<() => void>();
   private nonce = 0;
   /** Root Rem per outliner instance (for visible-order navigation). */
   private readonly roots = new Map<string, RemId>();
+  /** Instances that show own notes and imported Rems as two groups. */
+  private readonly grouped = new Set<string>();
   /** The mounted ProseMirror view and its Rem. */
   activeView: { view: EditorView; remId: RemId; instance: string } | null = null;
   /** Key handler of the open popup. */
@@ -107,15 +113,28 @@ export class EditorController {
 
   // --- outliner instances ----------------------------------------------------
 
-  /** Registers an outliner instance with its root Rem. */
-  register(instance: string, rootId: RemId): () => void {
+  /**
+   * Registers an outliner instance with its root Rem.
+   *
+   * @param groupByOrigin The outliner lists own notes first and imported
+   *   Rems below (navigation follows that display order).
+   */
+  register(instance: string, rootId: RemId, groupByOrigin = false): () => void {
     this.roots.set(instance, rootId);
+    if (groupByOrigin) this.grouped.add(instance);
+    else this.grouped.delete(instance);
     return () => {
       this.roots.delete(instance);
+      this.grouped.delete(instance);
       // An outliner that goes away (e.g. leaving the page) takes its editing
       // focus with it - otherwise the editing toolbar would linger.
       if (this.state.focus?.instance === instance) this.blur();
     };
+  }
+
+  /** Whether an outliner groups its top-level Rems by origin. */
+  isGrouped(instance: string): boolean {
+    return this.grouped.has(instance);
   }
 
   /** Root of an outliner instance. */
@@ -138,7 +157,13 @@ export class EditorController {
         if (!child.collapsed && !child.portalOf) visit(child.id);
       }
     };
-    visit(root);
+    if (this.grouped.has(instance)) {
+      // Top level in display order: own notes, then imported Rems.
+      for (const child of splitByOrigin(this.store.children(root)).flat()) {
+        out.push(child.id);
+        if (!child.collapsed && !child.portalOf) visit(child.id);
+      }
+    } else visit(root);
     return out;
   }
 
@@ -229,6 +254,13 @@ export class EditorController {
     )
       return;
     this.set({ popup });
+  }
+
+  // --- labels -----------------------------------------------------------------
+
+  /** Opens (or closes with `null`) the label menu of a Rem. */
+  setLabelMenu(target: { instance: string; remId: RemId } | null): void {
+    this.set({ labelMenu: target });
   }
 
   // --- drag & drop --------------------------------------------------------------

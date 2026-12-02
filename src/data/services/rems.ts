@@ -347,21 +347,34 @@ export class RemService {
     return this.move(ids, { parentId: parent.parentId, afterId: parent.id });
   }
 
-  /** Moves a Rem one position up among its siblings. */
-  moveUp(id: RemId): boolean {
+  /**
+   * Moves a Rem one position up among its siblings.
+   *
+   * @param id The Rem.
+   * @param same Only siblings passing this count (e.g. the same group when
+   *   an outliner shows own notes and imported cards separately).
+   */
+  moveUp(id: RemId, same: (r: Rem) => boolean = () => true): boolean {
     const rem = this.store.get(id);
-    const prev = this.previousSibling(id);
-    if (!rem || !prev) return false;
-    const before = this.previousSibling(prev.id);
-    return this.move([id], { parentId: rem.parentId, afterId: before?.id ?? null });
+    if (!rem) return false;
+    const siblings = this.store.children(rem.parentId);
+    const i = siblings.findIndex((r) => r.id === id);
+    let j = i - 1;
+    while (j >= 0 && !same(siblings[j]!)) j--;
+    if (i <= 0 || j < 0) return false;
+    return this.move([id], { parentId: rem.parentId, afterId: siblings[j - 1]?.id ?? null });
   }
 
-  /** Moves a Rem one position down among its siblings. */
-  moveDown(id: RemId): boolean {
+  /** Moves a Rem one position down among its siblings (see {@link moveUp}). */
+  moveDown(id: RemId, same: (r: Rem) => boolean = () => true): boolean {
     const rem = this.store.get(id);
-    const next = this.nextSibling(id);
-    if (!rem || !next) return false;
-    return this.move([id], { parentId: rem.parentId, afterId: next.id });
+    if (!rem) return false;
+    const siblings = this.store.children(rem.parentId);
+    const i = siblings.findIndex((r) => r.id === id);
+    let j = i + 1;
+    while (j < siblings.length && !same(siblings[j]!)) j++;
+    if (i === -1 || j >= siblings.length) return false;
+    return this.move([id], { parentId: rem.parentId, afterId: siblings[j]!.id });
   }
 
   /**

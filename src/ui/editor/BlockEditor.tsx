@@ -27,6 +27,7 @@ import {
   backspaceAtStart,
   deleteRems,
   indent,
+  moveRem,
   outdent,
   splitRem,
   toggleCollapsed,
@@ -317,7 +318,7 @@ export function BlockEditor({
           if (mod && e.shiftKey) {
             e.preventDefault();
             const offset = caretOffset(v);
-            if (up ? app.rems.moveUp(remId) : app.rems.moveDown(remId))
+            if (moveRem(envRef.current, remId, up ? -1 : 1))
               controller.focus(instance, remId, offset);
             return true;
           }

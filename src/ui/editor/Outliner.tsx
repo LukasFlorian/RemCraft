@@ -5,15 +5,17 @@
  * each one is an *instance* with its own root, so keyboard navigation stays
  * inside the outliner the user is working in.
  */
-import { useEffect, useId, useRef } from 'react';
+import { Fragment, useEffect, useId, useRef } from 'react';
+import { IMPORTED, OWN, splitByOrigin } from '@core/labels/labels';
 import type { ReactNode } from 'react';
 import type { RemId } from '@core/model/types';
 import { isEmpty } from '@core/richtext/ops';
 import { useApp, useChildren, useRem } from '../app/context';
 import { isEditableTarget, isMod } from '../hooks/useHotkeys';
-import { appendRem, copyRems, deleteRems, indent, outdent } from './actions';
+import { appendRem, copyRems, deleteRems, indent, moveRem, outdent } from './actions';
 import type { EditorEnv } from './actions';
 import { useController } from './controller';
+import { useLabels } from './labels';
 import { RemBlock } from './RemBlock';
 import type { ChildMode } from './RemBlock';
 import { t } from '@core/i18n';
@@ -25,6 +27,8 @@ export interface OutlinerProps {
   embedded?: boolean;
   /** Show only this child of the root (with its subtree), e.g. one card to edit. */
   only?: RemId;
+  /** Own notes first, imported Rems below, each under a small header. */
+  groupByOrigin?: boolean;
 }
 
 /** Answer mode the root imposes on its children. */
@@ -36,17 +40,23 @@ function childModeOf(
 }
 
 /** An editable tree of Rems. */
-export function Outliner({ rootId, embedded, only }: OutlinerProps): ReactNode {
+export function Outliner({ rootId, embedded, only, groupByOrigin }: OutlinerProps): ReactNode {
   const app = useApp();
   const controller = useController();
   const instance = useId();
   const root = useRem(rootId);
   const children = useChildren(rootId);
+  const labels = useLabels();
+  /** Display name of a (possibly renamed) built-in label. */
+  const labelName = (id: string): string => labels.find((l) => l.id === id)?.name ?? id;
 
   const ref = useRef<HTMLDivElement>(null);
   const hasRoot = root !== undefined;
 
-  useEffect(() => controller.register(instance, rootId), [controller, instance, rootId]);
+  useEffect(
+    () => controller.register(instance, rootId, groupByOrigin),
+    [controller, instance, rootId, groupByOrigin],
+  );
 
   // Drag selection: press inside a Rem's text and drag onto other Rems - the
   // text selection turns into a selection of whole Rem blocks.
@@ -118,8 +128,8 @@ export function Outliner({ rootId, embedded, only }: OutlinerProps): ReactNode {
           e.preventDefault();
           const delta = e.key === 'ArrowUp' ? -1 : 1;
           if (mod && e.shiftKey) {
-            if (delta < 0) ids.forEach((id) => app.rems.moveUp(id));
-            else [...ids].reverse().forEach((id) => app.rems.moveDown(id));
+            if (delta < 0) ids.forEach((id) => moveRem(env, id, -1));
+            else [...ids].reverse().forEach((id) => moveRem(env, id, 1));
           } else if (e.shiftKey) controller.extendSelection(delta);
           else {
             const visible = controller.visibleIds(instance);
@@ -175,7 +185,11 @@ export function Outliner({ rootId, embedded, only }: OutlinerProps): ReactNode {
       if (!text.trim() || !last) return;
       e.preventDefault();
       const created = app.io.pasteAt({ parentId: last.parentId, afterId: last.id }, text);
-      if (created.length) controller.select(instance, created.map((r) => r.id));
+      if (created.length)
+        controller.select(
+          instance,
+          created.map((r) => r.id),
+        );
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('paste', onPaste);
@@ -195,24 +209,40 @@ export function Outliner({ rootId, embedded, only }: OutlinerProps): ReactNode {
         : root.answerMode,
   });
 
+  // Own notes and imported Rems as two groups (headers only when there are imported ones).
+  const [own, imported] = groupByOrigin ? splitByOrigin(children) : [children, []];
+  const groups: { key: string; title: string | null; rems: typeof children }[] =
+    imported.length === 0
+      ? [{ key: 'all', title: null, rems: own }]
+      : [
+          ...(own.length ? [{ key: 'own', title: labelName(OWN), rems: own }] : []),
+          { key: 'imported', title: labelName(IMPORTED), rems: imported },
+        ];
+
   return (
-    <div
-      ref={ref}
-      className={`outliner${embedded ? ' is-embedded' : ''}`}
-      data-instance={instance}
-    >
-      {children.map((child, i) =>
-        only && child.id !== only ? null : (
-          <RemBlock
-            key={child.id}
-            remId={child.id}
-            instance={instance}
-            parentMode={mode}
-            index={i}
-            depth={0}
-          />
-        ),
-      )}
+    <div ref={ref} className={`outliner${embedded ? ' is-embedded' : ''}`} data-instance={instance}>
+      {groups.map(({ key, title, rems }) => (
+        <Fragment key={key}>
+          {title && (
+            <div className="outliner-group-head" data-testid={`notes-group-${key}`}>
+              <span>{title}</span>
+              <span className="faint">{rems.length}</span>
+            </div>
+          )}
+          {rems.map((child) =>
+            only && child.id !== only ? null : (
+              <RemBlock
+                key={child.id}
+                remId={child.id}
+                instance={instance}
+                parentMode={mode}
+                index={children.indexOf(child)}
+                depth={0}
+              />
+            ),
+          )}
+        </Fragment>
+      ))}
       {!embedded && (
         <div
           className="outliner-tail"
