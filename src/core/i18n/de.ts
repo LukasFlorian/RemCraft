@@ -407,6 +407,7 @@ export const DE: Record<string, string> = {
   'done today': 'heute erledigt',
   'Double-click to edit': 'Doppelklicken zum Bearbeiten',
   Down: 'Runter',
+  Up: 'Hoch',
   Download: 'Herunterladen',
   'Download failed: file not found': 'Download fehlgeschlagen: Datei nicht gefunden',
   'Download full backup (JSON)': 'Vollständiges Backup herunterladen (JSON)',

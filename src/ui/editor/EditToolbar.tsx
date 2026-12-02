@@ -121,7 +121,7 @@ export function EditToolbar(): ReactNode {
       {button(t('Indent'), <IndentIncrease size={17} />, () => run('indent'))}
       {button(t('Outdent'), <IndentDecrease size={17} />, () => run('outdent'))}
       {/* Moving lines (and images) without drag and drop, e.g. on touch screens. */}
-      {button('Up', <ArrowUp size={17} />, () => {
+      {button(t('Up'), <ArrowUp size={17} />, () => {
         run('move-up');
         controller.focus(focus.instance, focus.remId, 'end');
       })}

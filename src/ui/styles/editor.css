@@ -850,3 +850,10 @@ mark.hl-purple {
   background: color-mix(in srgb, var(--accent) 22%, transparent);
   transition: background 0.6s;
 }
+
+/* While a drag turns into a block selection, no text gets selected. */
+body.is-block-selecting,
+body.is-block-selecting * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}

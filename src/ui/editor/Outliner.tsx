@@ -5,7 +5,7 @@
  * each one is an *instance* with its own root, so keyboard navigation stays
  * inside the outliner the user is working in.
  */
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import type { RemId } from '@core/model/types';
 import { isEmpty } from '@core/richtext/ops';
@@ -43,7 +43,66 @@ export function Outliner({ rootId, embedded, only }: OutlinerProps): ReactNode {
   const root = useRem(rootId);
   const children = useChildren(rootId);
 
+  const ref = useRef<HTMLDivElement>(null);
+  const hasRoot = root !== undefined;
+
   useEffect(() => controller.register(instance, rootId), [controller, instance, rootId]);
+
+  // Drag selection: press inside a Rem's text and drag onto other Rems - the
+  // text selection turns into a selection of whole Rem blocks.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    /** Rem (of this outliner, not of a nested portal) under a viewport point. */
+    const remAt = (x: number, y: number): RemId | null => {
+      const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>('.rem');
+      if (!hit || hit.closest('.outliner')?.getAttribute('data-instance') !== instance) return null;
+      return hit.dataset.remId ?? null;
+    };
+    let anchor: RemId | null = null;
+    let blocks = false;
+    const onMove = (e: MouseEvent): void => {
+      if (!anchor || !(e.buttons & 1)) return stop();
+      const over = remAt(e.clientX, e.clientY);
+      if (!over) return;
+      if (over === anchor && !blocks) return; // still selecting text inside one Rem
+      blocks = true;
+      e.preventDefault();
+      window.getSelection()?.removeAllRanges();
+      document.body.classList.add('is-block-selecting');
+      const ids = controller.visibleIds(instance);
+      const [a, b] = [ids.indexOf(anchor), ids.indexOf(over)].sort((x, y) => x - y);
+      if (a === undefined || b === undefined || a < 0) return;
+      const sel = controller.getState().selection;
+      const range = ids.slice(a, b + 1);
+      // Only notify subscribers when the range changes.
+      if (sel?.instance !== instance || sel.ids.join() !== range.join())
+        controller.select(instance, range, anchor);
+    };
+    const stop = (): void => {
+      anchor = null;
+      blocks = false;
+      document.body.classList.remove('is-block-selecting');
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', stop);
+    };
+    const onDown = (e: MouseEvent): void => {
+      if (e.button !== 0 || e.shiftKey) return;
+      const target = e.target as HTMLElement;
+      // Bullets are drag handles for moving Rems; controls keep their clicks.
+      if (target.closest('.rem-gutter, button, input, a')) return;
+      anchor = remAt(e.clientX, e.clientY);
+      if (!anchor) return;
+      blocks = false;
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', stop);
+    };
+    el.addEventListener('mousedown', onDown, true);
+    return () => {
+      el.removeEventListener('mousedown', onDown, true);
+      stop();
+    };
+  }, [controller, instance, hasRoot]);
 
   // Keyboard handling while blocks of this outliner are selected.
   useEffect(() => {
@@ -91,7 +150,9 @@ export function Outliner({ rootId, embedded, only }: OutlinerProps): ReactNode {
       }
       if (mod && (e.key === 'c' || e.key === 'x')) {
         e.preventDefault();
-        void copyRems(env, ids).then(() => e.key === 'x' && deleteRems(env, ids));
+        // Copy exactly the selected Rems; cut removes (and so copies) whole subtrees.
+        const cut = e.key === 'x';
+        void copyRems(env, sel.ids, cut).then(() => cut && deleteRems(env, ids));
       } else if (mod && e.key === 'd') {
         e.preventDefault();
         ids.forEach((id) => app.rems.duplicate(id));
@@ -104,8 +165,24 @@ export function Outliner({ rootId, embedded, only }: OutlinerProps): ReactNode {
         else app.store.undo();
       }
     };
+    // Paste while blocks are selected: the Rems go right after the last selected one.
+    const onPaste = (e: ClipboardEvent): void => {
+      const sel = controller.getState().selection;
+      if (!sel || sel.instance !== instance || isEditableTarget(e.target)) return;
+      const text = e.clipboardData?.getData('text/plain') ?? '';
+      const roots = controller.selectedRoots();
+      const last = app.store.get(roots[roots.length - 1] ?? '');
+      if (!text.trim() || !last) return;
+      e.preventDefault();
+      const created = app.io.pasteAt({ parentId: last.parentId, afterId: last.id }, text);
+      if (created.length) controller.select(instance, created.map((r) => r.id));
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('paste', onPaste);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('paste', onPaste);
+    };
   }, [app, controller, instance]);
 
   if (!root) return null;
@@ -119,7 +196,11 @@ export function Outliner({ rootId, embedded, only }: OutlinerProps): ReactNode {
   });
 
   return (
-    <div className={`outliner${embedded ? ' is-embedded' : ''}`} data-instance={instance}>
+    <div
+      ref={ref}
+      className={`outliner${embedded ? ' is-embedded' : ''}`}
+      data-instance={instance}
+    >
       {children.map((child, i) =>
         only && child.id !== only ? null : (
           <RemBlock

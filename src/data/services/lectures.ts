@@ -571,17 +571,30 @@ export class LectureService {
         return orphanParent;
       };
       const kept = new Set<string>();
+      /** Last order key handed out per parent in this import. */
+      const lastKey = new Map<RemId, string | null>();
       const place = (
         key: string,
         outline: ReturnType<typeof cardOutline>,
         parentId: RemId,
         origin: Rem['fokus'],
       ): void => {
-        const created = outlineToRems(outline, parentId, {
-          resolveRef: (n) => this.rems.ensureByName(n, tx),
-          resolveTag: (n) => this.rems.ensureByName(n, tx),
-          now: this.store.clock.now(),
-        });
+        // New cards go after the slide's existing children, one after another
+        // (without bounds every card would get the same order key).
+        const lo = lastKey.has(parentId)
+          ? lastKey.get(parentId)!
+          : (this.store.children(parentId).at(-1)?.order ?? null);
+        const created = outlineToRems(
+          outline,
+          parentId,
+          {
+            resolveRef: (n) => this.rems.ensureByName(n, tx),
+            resolveTag: (n) => this.rems.ensureByName(n, tx),
+            now: this.store.clock.now(),
+          },
+          lo,
+          null,
+        );
         const root = created.find((r) => r.parentId === parentId);
         if (!root) return;
         const old = existing.get(key);
@@ -599,7 +612,10 @@ export class LectureService {
             createdAt: old.createdAt,
             fokus: origin,
           } as Rem);
-        } else tx.put('rems', { ...root, fokus: origin });
+        } else {
+          tx.put('rems', { ...root, fokus: origin });
+          lastKey.set(parentId, root.order);
+        }
         for (const r of created)
           if (r !== root) tx.put('rems', r.parentId === root.id ? { ...r, parentId: rootId } : r);
       };

@@ -95,21 +95,8 @@ export class ImportExportService {
     nodes: readonly OutlineNode[],
     pos: InsertPosition,
   ): Rem[] {
-    const siblings = this.store.children(pos.parentId);
-    let lo: string | null;
-    let hi: string | null;
-    if (pos.afterId === undefined) {
-      lo = siblings[siblings.length - 1]?.order ?? null;
-      hi = null;
-    } else if (pos.afterId === null) {
-      lo = null;
-      hi = siblings[0]?.order ?? null;
-    } else {
-      const i = siblings.findIndex((r) => r.id === pos.afterId);
-      lo = siblings[i]?.order ?? null;
-      hi = siblings[i + 1]?.order ?? null;
-    }
-    if (lo !== null && hi !== null && lo >= hi) hi = null;
+    // Neighbouring keys (siblings with equal keys are renumbered first).
+    const [lo, hi] = this.rems.slotBounds(tx, pos);
     const created = outlineToRems(
       nodes,
       pos.parentId,
@@ -197,9 +184,19 @@ export class ImportExportService {
     }
   }
 
-  /** Exports subtrees as RemNote-compatible Markdown. */
-  exportMarkdown(rootIds: readonly RemId[], includeRoot = true): string {
-    return exportMarkdown(this.store, rootIds, { includeRoot });
+  /**
+   * Exports subtrees as RemNote-compatible Markdown.
+   *
+   * @param rootIds Rems to export.
+   * @param includeRoot Include the roots themselves (otherwise only their children).
+   * @param only Export only these Rems (relative nesting kept), not whole subtrees.
+   */
+  exportMarkdown(
+    rootIds: readonly RemId[],
+    includeRoot = true,
+    only?: ReadonlySet<RemId>,
+  ): string {
+    return exportMarkdown(this.store, rootIds, { includeRoot, ...(only ? { only } : {}) });
   }
 
   /** Creates a full JSON backup. */

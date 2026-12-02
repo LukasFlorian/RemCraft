@@ -165,9 +165,37 @@ export function appendRem(env: EditorEnv): void {
   env.controller.focus(env.instance, rem.id, 'start');
 }
 
-/** Copies Rems as RemNote-compatible Markdown to the clipboard. */
-export async function copyRems(env: EditorEnv, ids: RemId[]): Promise<void> {
-  const md = env.app.io.exportMarkdown(ids);
+/**
+ * Copies the selected Rems as RemNote-compatible Markdown to the clipboard.
+ *
+ * Only the selected Rems are copied (nested Rems only when they are selected
+ * too); children hidden in a collapsed selected Rem come along, since they
+ * cannot be selected on their own.
+ *
+ * @param env Editor environment.
+ * @param ids Selected Rems in display order.
+ * @param subtrees Copy whole subtrees (cut: everything that gets deleted).
+ */
+export async function copyRems(env: EditorEnv, ids: RemId[], subtrees = false): Promise<void> {
+  const { store } = env.app;
+  const only = new Set<RemId>(ids);
+  const addHidden = (id: RemId): void => {
+    for (const child of store.children(id)) {
+      only.add(child.id);
+      addHidden(child.id);
+    }
+  };
+  for (const id of ids) if (subtrees || store.get(id)?.collapsed) addHidden(id);
+  // Top-level Rems of the selection; the rest is nested below them.
+  const roots = ids.filter((id) => {
+    let p = store.get(id)?.parentId ?? null;
+    while (p) {
+      if (only.has(p)) return false;
+      p = store.get(p)?.parentId ?? null;
+    }
+    return true;
+  });
+  const md = env.app.io.exportMarkdown(roots, true, only);
   try {
     await navigator.clipboard.writeText(md);
   } catch {
