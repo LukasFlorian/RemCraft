@@ -88,7 +88,6 @@ function TodayRedirect(): ReactNode {
   return <Navigate to={`/rem/${app.rems.ensureDaily()}`} replace />;
 }
 
-
 /** The application root. */
 export function App(): ReactNode {
   const [app, setApp] = useState<RemCraftApp | null>(null);

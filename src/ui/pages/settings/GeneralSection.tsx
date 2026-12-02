@@ -8,7 +8,6 @@ import { useApp } from '../../app/context';
 import { Field } from '../../components/Controls';
 import { switchLanguage } from '../../app/LanguageSync';
 
-
 /** Languages, each named in itself. */
 const LANGUAGES: { id: Lang; label: string }[] = [
   { id: 'en', label: 'English' },

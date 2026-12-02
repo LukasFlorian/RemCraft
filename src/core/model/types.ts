@@ -715,10 +715,11 @@ export type HabitKind = 'build' | 'quit';
 /**
  * How a day is recorded: done or not (`check`), a count (`count`, e.g.
  * glasses of water), a measured value with unit (`measure`, e.g. 5 km), or
- * automatically from the flashcard reviews of that day (`flashcards`) or
- * from its focus minutes (`focus`).
+ * automatically from the flashcard reviews of that day (`flashcards`), from
+ * its focus minutes (`focus`) or from the TaskCraft tasks completed on it
+ * (`tasks`).
  */
-export type HabitTracking = 'check' | 'count' | 'measure' | 'flashcards' | 'focus';
+export type HabitTracking = 'check' | 'count' | 'measure' | 'flashcards' | 'focus' | 'tasks';
 
 /** Period of a goal. */
 export type HabitPeriod = 'day' | 'week' | 'month';
@@ -745,6 +746,10 @@ export interface Habit {
   target: number;
   /** Unit of measured values (e.g. "km", "Seiten"). */
   unit?: string;
+  /** `focus` habits: only minutes of this focus category count. */
+  focusCategoryId?: string;
+  /** `tasks` habits: only tasks of this TaskCraft project count. */
+  taskProjectId?: string;
   /** Goal: `times` done days per `period` (e.g. 3 per week). */
   goal: { period: HabitPeriod; times: number };
   reminders: HabitReminder[];
@@ -821,6 +826,8 @@ export interface FocusSession {
   categoryId?: string;
   /** Document, lecture or task the session was about. */
   remId?: RemId;
+  /** TaskCraft task the session was about. */
+  taskId?: string;
   note?: string;
   /** Name of the routine (for the timeline). */
   routine?: string;
@@ -856,6 +863,8 @@ export interface FocusTimer {
   waiting?: boolean;
   categoryId?: string;
   remId?: RemId;
+  /** TaskCraft task being worked on. */
+  taskId?: string;
   note?: string;
   updatedAt: Timestamp;
 }
@@ -1071,6 +1080,10 @@ export interface TaskSettings {
   sidebar?: OrderedItems;
   /** Task context menu entries. */
   taskMenu?: OrderedItems;
+  /** Blocks above the tasks of Today (study, habits, exams, day summary). */
+  agenda?: OrderedItems;
+  /** Show exams on their day in Upcoming (default true). */
+  examsInUpcoming?: boolean;
   /** Display options per view key ("today", "upcoming", "project:<id>", …). */
   views?: Record<string, TaskViewConfig>;
   /** Quick add: default project, smart date recognition. */

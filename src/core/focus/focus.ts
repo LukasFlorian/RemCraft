@@ -72,6 +72,8 @@ export interface StartOptions {
   mode?: FocusTimer['mode'];
   categoryId?: string;
   remId?: RemId;
+  /** TaskCraft task being worked on. */
+  taskId?: string;
   note?: string;
 }
 
@@ -102,6 +104,7 @@ export function startTimer(
     elapsedMs: 0,
     categoryId: opts.categoryId,
     remId: opts.remId,
+    taskId: opts.taskId,
     note: opts.note,
     updatedAt: now,
   };
@@ -210,6 +213,7 @@ export function sessionOf(timer: FocusTimer, now: Timestamp, completed: boolean)
     completed,
     categoryId: timer.categoryId,
     remId: timer.remId,
+    taskId: timer.taskId,
     note: timer.note?.trim() || undefined,
     routine: timer.mode === 'stopwatch' ? t('Stopwatch') : timer.routine.name,
     updatedAt: now,

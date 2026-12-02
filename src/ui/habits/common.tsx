@@ -7,7 +7,14 @@ import { Check, Minus, Plus, X } from 'lucide-react';
 import type { Habit } from '@core/model/types';
 import { dayKey } from '@core/habits/days';
 import type { DayKey } from '@core/habits/days';
-import { dayProgress, dayValue, isDone, tapValue } from '@core/habits/habits';
+import {
+  automaticProgress,
+  dayProgress,
+  dayValue,
+  isAutomatic,
+  isDone,
+  tapValue,
+} from '@core/habits/habits';
 import type { HabitData } from '@core/habits/habits';
 import { selectHabitData } from '@data/services/habits';
 import { useApp, useNow, useSelector } from '../app/context';
@@ -97,13 +104,13 @@ export function CheckButton({
   const value = dayValue(data, day);
   const quit = habit.kind === 'quit';
   const slipped = quit && value > 0;
-  const automatic = habit.tracking === 'flashcards' || habit.tracking === 'focus';
+  const automatic = isAutomatic(habit);
   const label = quit
     ? slipped
       ? t('Remove relapse')
       : t('Record relapse')
     : automatic
-      ? `${formatValue(value)} von ${formatValue(habit.target)} Karten`
+      ? automaticProgress(habit, value)
       : done
         ? t('Done – tap to reset')
         : t('Mark as done');

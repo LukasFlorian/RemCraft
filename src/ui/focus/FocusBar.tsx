@@ -25,6 +25,7 @@ import { isRunning, progress } from '@core/focus/focus';
 import { selectFocusCategories } from '@data/services/focus';
 import { useApp, useSelector } from '../app/context';
 import { unlockAudio } from './alarm';
+import { FocusTaskChip } from './FocusTask';
 import { clockText, phaseName, silence, useClock, useFocusTimer, useRinging } from './useFocus';
 import { t } from '@core/i18n';
 
@@ -192,6 +193,7 @@ export function FocusBar({
           >
             {running ? <Pause size={16} /> : <Play size={16} />}
           </button>
+          {timer.taskId && <FocusTaskChip taskId={timer.taskId} compact />}
           {timer.mode === 'pomodoro' && (
             <button
               className="icon-btn"

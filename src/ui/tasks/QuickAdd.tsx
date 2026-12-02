@@ -6,7 +6,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { CalendarDays, Clock, Flag, Hash, Repeat, Tag, Timer } from 'lucide-react';
+import { CalendarDays, Clock, FileText, Flag, Hash, Repeat, Tag, Timer } from 'lucide-react';
+import { toPlainText } from '@core/richtext/ops';
 import { dayKey } from '@core/habits/days';
 import type { QuickToken } from '@core/tasks/quickadd';
 import { priorityColor } from '@core/tasks/tasks';
@@ -69,7 +70,12 @@ function QuickAddDialog({
   const app = useApp();
   const settings = useSelector((s) => selectTaskSettings(s));
   const projects = useSelector((s) => selectProjects(s));
-  const [text, setText] = useState('');
+  const [text, setText] = useState(defaults.content ?? '');
+  // Links stay for every task added in this dialog session.
+  const links = defaults.links;
+  const linkTitles = useSelector((s) =>
+    (links ?? []).map((l) => (l.remId ? toPlainText(s.get(l.remId)?.text) : '')),
+  );
   const [added, setAdded] = useState<string | null>(null);
   const [description, setDescription] = useState('');
   const [projectId, setProjectId] = useState(
@@ -93,6 +99,7 @@ function QuickAddDialog({
       projectId,
       sectionId,
       parentId: defaults.parentId,
+      ...(links?.length ? { links } : {}),
       ...(defaults.date && !parsed.due ? { due: { date: defaults.date } } : {}),
       ...(description.trim() ? { description: description.trim() } : {}),
     });
@@ -113,6 +120,14 @@ function QuickAddDialog({
         {due.rrule ? ` · ${due.text ?? ''}` : ''}
       </span>,
     );
+  (links ?? []).forEach((l, i) => {
+    if (l.remId)
+      chips.push(
+        <span key={`r${i}`} className="qa-chip qa-link">
+          <FileText size={13} /> {linkTitles[i] || t('Untitled')}
+        </span>,
+      );
+  });
   if (parsed.priority)
     chips.push(
       <span key="p" className="qa-chip" style={{ color: priorityColor(parsed.priority) }}>

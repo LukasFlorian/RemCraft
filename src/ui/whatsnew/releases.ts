@@ -22,6 +22,21 @@ export interface Release {
 /** All releases, newest first. */
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-02a',
+    title: t('Habits, focus timer and dragging files in'),
+    items: [
+      t(
+        'Habits (sidebar): build or quit habits with a year grid, goals per day/week/month, streaks, statistics, notes, reminders and share cards. Days can also count themselves: reviewed cards or focus minutes (optionally one category).',
+      ),
+      t(
+        'Focus timer (sidebar): Pomodoro routines with breaks, alarm, categories, timeline and statistics. A running session shows as a status bar you can drag to any screen edge; the target button in a document links the session to it.',
+      ),
+      t(
+        'Drag files in: drop PDFs, cards, Markdown, CSV, shares or images onto the sidebar, a folder, a document or an open lecture.',
+      ),
+    ],
+  },
+  {
     id: '2026-11-30b',
     title: t('Your own design, settings as an overlay'),
     items: [

@@ -106,9 +106,9 @@ menu, Flashcards home/Cards/Stats/Exams, import dialog).
 | PDF or any file                            | ✅              |
 | RemCraft JSON backup / restore             | ✅              |
 | Export Markdown (RemNote syntax)           | ✅              |
-| Drag files in (beta, see below)            | ✅              |
+| Drag files in (see below)                  | ✅              |
 
-**Dragging files in** (beta, `src/ui/import/fileDrop.tsx`): drop files from the computer on the
+**Dragging files in** (`src/ui/import/fileDrop.tsx`): drop files from the computer on the
 sidebar (top level or a folder/document row), a folder tile, an open folder or document page, or
 an open lecture. A hint shows the target while dragging. Each file is imported by its kind
 (`src/core/io/fileKinds.ts`): PDFs become slide decks, `.cards.json`/`.fokus.json` go onto the

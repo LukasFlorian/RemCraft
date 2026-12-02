@@ -6,10 +6,11 @@
  */
 import { useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router';
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router';
 import {
   ChevronDown,
   ChevronRight,
+  GraduationCap,
   Plus,
   RotateCcw,
   SlidersHorizontal,
@@ -47,6 +48,9 @@ import { useDialogs } from '../components/Confirm';
 import { dayHeading, formatMinutes, openQuickAdd, priorityName, ProjectDot } from './common';
 import { TaskDetail } from './TaskDetail';
 import { TaskItem } from './TaskItem';
+import { TodayAgenda } from './TodayAgenda';
+import { FromDocumentsView } from './FromDocuments';
+import { selectExamsAhead } from '@data/services/today';
 import { t, tn } from '@core/i18n';
 
 /** Which tasks a view shows. */
@@ -64,6 +68,10 @@ interface ViewSpec {
   project?: TaskProject;
   /** Extra header controls. */
   headerExtra?: ReactNode;
+  /** Shown above the task groups (the agenda of Today). */
+  prelude?: ReactNode;
+  /** Extra content in a group heading (exams on Upcoming days). */
+  groupExtra?: (key: string) => ReactNode;
 }
 
 /** All TaskCraft routes. */
@@ -84,6 +92,8 @@ export function TasksPage(): ReactNode {
       return id ? <LabelView name={decodeURIComponent(id)} /> : <Navigate to="/tasks" replace />;
     case 'labels':
       return <LabelsPage />;
+    case 'documents':
+      return <FromDocumentsView />;
     default:
       return <Navigate to="/tasks" replace />;
   }
@@ -99,6 +109,7 @@ function TodayView(): ReactNode {
         title: t('Today'),
         select: (task) => isDueByToday(task, today),
         addDefaults: { date: today },
+        prelude: <TodayAgenda />,
       }}
     />
   );
@@ -106,8 +117,11 @@ function TodayView(): ReactNode {
 
 /** Upcoming: the next two weeks day by day, then everything later. */
 function UpcomingView(): ReactNode {
+  const navigate = useNavigate();
   const today = dayKey(useNow(60_000));
   const days = upcomingDays(today, 14);
+  const showExams = useSelector((s) => selectTaskSettings(s).examsInUpcoming !== false);
+  const exams = useSelector((s) => selectExamsAhead(s, today, 14));
   return (
     <TaskView
       spec={{
@@ -115,6 +129,17 @@ function UpcomingView(): ReactNode {
         title: t('Upcoming'),
         select: (task) => !isDone(task) && task.due !== undefined,
         emptyGroups: days,
+        groupExtra: (key) =>
+          showExams &&
+          (exams.get(key) ?? []).map((e) => (
+            <button
+              key={e.id}
+              className="exam-chip"
+              onClick={() => navigate(`/flashcards/exams/${e.id}`)}
+            >
+              <GraduationCap size={12} /> {t('Exam: {name}', { name: e.name })}
+            </button>
+          )),
       }}
     />
   );
@@ -268,7 +293,16 @@ function TaskView({ spec }: { spec: ViewSpec }): ReactNode {
   const projects = useSelector((s) => selectProjects(s));
   const projectMap = useMemo(() => new Map(projects.map((p) => [p.id, p])), [projects]);
   const sections = useSelector((s) => (spec.project ? selectSections(s, spec.project.id) : []));
-  const [openId, setOpenId] = useState<string | null>(null);
+  // The open task lives in the URL (`?task=<id>`), so search results and the
+  // focus timer can link to it.
+  const [params, setParams] = useSearchParams();
+  const openId = params.get('task');
+  const setOpenId = (id: string | null): void => {
+    const next = new URLSearchParams(params);
+    if (id) next.set('task', id);
+    else next.delete('task');
+    setParams(next, { replace: !id });
+  };
   const [displayOpen, setDisplayOpen] = useState(false);
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const groupTitle = useGroupTitle(cfg.grouping, today);
@@ -381,6 +415,7 @@ function TaskView({ spec }: { spec: ViewSpec }): ReactNode {
           </div>
         </div>
 
+        {spec.prelude}
         <div className={cfg.layout === 'board' ? 'task-board' : 'task-list'}>
           {groups.map((g) => {
             const isCollapsed = collapsed.has(g.key);
@@ -410,6 +445,7 @@ function TaskView({ spec }: { spec: ViewSpec }): ReactNode {
                     </button>
                     <span>{title}</span>
                     <span className="faint">{g.tasks.length || ''}</span>
+                    {spec.groupExtra?.(g.key)}
                     {g.key === 'overdue' && (
                       <button
                         className="btn btn-sm btn-ghost tasks-reschedule"
@@ -478,6 +514,7 @@ const FIELD_LABELS: [TaskField, () => string][] = [
   ['project', () => t('Project')],
   ['description', () => t('Description')],
   ['subtasks', () => t('Subtasks')],
+  ['links', () => t('Links and focus time')],
 ];
 
 /** The "Display" panel of a view. */

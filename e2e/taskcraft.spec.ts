@@ -56,6 +56,8 @@ test('switch to TaskCraft, add tasks in words, complete one, change the view', a
     .getByRole('button', { name: 'Board' })
     .click();
   await expect(page.locator('.task-board')).toBeVisible();
+  // Let the debounced IndexedDB write finish (an instant reload can drop it).
+  await page.waitForTimeout(400);
   await page.reload();
   await expect(page.locator('.task-board')).toBeVisible();
 

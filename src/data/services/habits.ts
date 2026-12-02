@@ -9,6 +9,7 @@ import { compareOrder, orderBetween } from '@core/model/ordering';
 import type { Habit, HabitEntry } from '@core/model/types';
 import { dayKey } from '@core/habits/days';
 import { secondsPerDay } from '@core/focus/focus';
+import { completionsPerDay } from '@core/tasks/tasks';
 import type { DayKey } from '@core/habits/days';
 import { dayValue, entryId, isDone } from '@core/habits/habits';
 import type { HabitData } from '@core/habits/habits';
@@ -87,15 +88,43 @@ export function selectReviewsPerDay(store: Store): Map<DayKey, number> {
   });
 }
 
-/** Focus minutes per local day (for `focus` habits). */
-export function selectFocusMinutesPerDay(store: Store): Map<DayKey, number> {
-  return store.memo('focusMinutesPerDay', [store.collectionVersion('focusSessions')], () => {
-    const out = new Map<DayKey, number>();
-    for (const [day, secs] of secondsPerDay(store.all('focusSessions'))) {
-      out.set(day, Math.round(secs / 60));
-    }
-    return out;
-  });
+/**
+ * Focus minutes per local day (for `focus` habits).
+ *
+ * Args:
+ *   store: The store.
+ *   categoryId: Only sessions of this focus category.
+ */
+export function selectFocusMinutesPerDay(store: Store, categoryId?: string): Map<DayKey, number> {
+  return store.memo(
+    `focusMinutesPerDay:${categoryId ?? ''}`,
+    [store.collectionVersion('focusSessions')],
+    () => {
+      const out = new Map<DayKey, number>();
+      const sessions = store
+        .all('focusSessions')
+        .filter((s) => !categoryId || s.categoryId === categoryId);
+      for (const [day, secs] of secondsPerDay(sessions)) {
+        out.set(day, Math.round(secs / 60));
+      }
+      return out;
+    },
+  );
+}
+
+/**
+ * Completed TaskCraft tasks per local day (for `tasks` habits).
+ *
+ * Args:
+ *   store: The store.
+ *   projectId: Only tasks of this project.
+ */
+export function selectTasksDonePerDay(store: Store, projectId?: string): Map<DayKey, number> {
+  return store.memo(
+    `tasksDonePerDay:${projectId ?? ''}`,
+    [store.collectionVersion('taskEvents')],
+    () => completionsPerDay(store.all('taskEvents'), projectId),
+  );
 }
 
 /**
@@ -114,12 +143,20 @@ export function selectHabitData(store: Store, habit: Habit, today: DayKey): Habi
       store.collectionVersion('habitEntries'),
       habit.tracking === 'flashcards' ? store.collectionVersion('logs') : 0,
       habit.tracking === 'focus' ? store.collectionVersion('focusSessions') : 0,
+      habit.tracking === 'tasks' ? store.collectionVersion('taskEvents') : 0,
+      habit.focusCategoryId ?? '',
+      habit.taskProjectId ?? '',
     ],
     () => ({
       habit,
       entries: selectEntryIndex(store).get(habit.id) ?? new Map(),
       reviews: habit.tracking === 'flashcards' ? selectReviewsPerDay(store) : undefined,
-      focusMinutes: habit.tracking === 'focus' ? selectFocusMinutesPerDay(store) : undefined,
+      focusMinutes:
+        habit.tracking === 'focus'
+          ? selectFocusMinutesPerDay(store, habit.focusCategoryId)
+          : undefined,
+      tasksDone:
+        habit.tracking === 'tasks' ? selectTasksDonePerDay(store, habit.taskProjectId) : undefined,
       today,
     }),
   );

@@ -17,8 +17,32 @@ export interface HabitData {
   reviews?: ReadonlyMap<DayKey, number>;
   /** Focus minutes per day (only used by `focus` habits). */
   focusMinutes?: ReadonlyMap<DayKey, number>;
+  /** Completed tasks per day (only used by `tasks` habits). */
+  tasksDone?: ReadonlyMap<DayKey, number>;
   /** Today (days after it are never done). */
   today: DayKey;
+}
+
+/** Whether a habit records itself (reviews, focus minutes, completed tasks). */
+export function isAutomatic(habit: Habit): boolean {
+  return (
+    habit.tracking === 'flashcards' || habit.tracking === 'focus' || habit.tracking === 'tasks'
+  );
+}
+
+/**
+ * "12 of 50 cards" for automatic habits.
+ *
+ * Args:
+ *   habit: The habit.
+ *   value: Value of the day.
+ */
+export function automaticProgress(habit: Habit, value: number): string {
+  const v = String(Math.round(value * 100) / 100);
+  const target = String(habit.target);
+  if (habit.tracking === 'focus') return t('{value} of {target} minutes', { value: v, target });
+  if (habit.tracking === 'tasks') return t('{value} of {target} tasks', { value: v, target });
+  return t('{value} of {target} cards', { value: v, target });
 }
 
 /** Id of the entry of a habit on a day. */
@@ -37,6 +61,7 @@ export function entryId(habitId: string, day: DayKey): string {
 export function dayValue(d: HabitData, day: DayKey): number {
   if (d.habit.tracking === 'flashcards') return d.reviews?.get(day) ?? 0;
   if (d.habit.tracking === 'focus') return d.focusMinutes?.get(day) ?? 0;
+  if (d.habit.tracking === 'tasks') return d.tasksDone?.get(day) ?? 0;
   return d.entries.get(day)?.value ?? 0;
 }
 

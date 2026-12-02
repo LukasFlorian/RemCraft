@@ -11,6 +11,8 @@ import {
   Inbox,
   Plus,
   Search,
+  FileCheck,
+  Repeat2,
   SlidersHorizontal,
   Sun,
   Tag,
@@ -40,7 +42,9 @@ export const TASK_NAV_DEFAULT = [
   'today',
   'upcoming',
   'labels',
+  'documents',
   'focus',
+  'habits',
   'projects',
 ];
 
@@ -59,6 +63,10 @@ function navLabel(id: string): string {
       return t('Filters & Labels');
     case 'focus':
       return t('Focus');
+    case 'documents':
+      return t('From documents');
+    case 'habits':
+      return t('Habits');
     default:
       return t('Projects');
   }
@@ -79,10 +87,19 @@ export function TaskSidebar({ go }: { go: (path: string) => void }): ReactNode {
   const [dragging, setDragging] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const todayCount = open.filter((x) => isDueByToday(x, today)).length;
+  // Open to-dos written in documents.
+  const docTodos = useSelector((s) =>
+    s.memo('remTodoCount', [s.collectionVersion('rems')], () =>
+      s.all('rems').reduce((n, r) => n + (r.todo === 'unfinished' ? 1 : 0), 0),
+    ),
+  );
   const overdue = open.some((x) => isOverdue(x, today));
   const isActive = (path: string): boolean => location.pathname === path;
   const items = orderedItems(TASK_NAV_DEFAULT, settings.sidebar).filter(
-    (i) => !i.hidden && (i.id !== 'focus' || feature('focus')),
+    (i) =>
+      !i.hidden &&
+      (i.id !== 'focus' || feature('focus')) &&
+      (i.id !== 'habits' || feature('habits')),
   );
 
   const entry = (id: string): ReactNode => {
@@ -143,6 +160,23 @@ export function TaskSidebar({ go }: { go: (path: string) => void }): ReactNode {
         return (
           <button key={id} className="nav-item" onClick={() => go('/focus')}>
             <Target size={17} /> {t('Focus')}
+          </button>
+        );
+      case 'documents':
+        return (
+          <button
+            key={id}
+            className={`nav-item${isActive('/tasks/documents') ? ' active' : ''}`}
+            onClick={() => go('/tasks/documents')}
+          >
+            <FileCheck size={17} /> {t('From documents')}
+            {docTodos > 0 && <span className="nav-count">{docTodos}</span>}
+          </button>
+        );
+      case 'habits':
+        return (
+          <button key={id} className="nav-item" onClick={() => go('/habits')}>
+            <Repeat2 size={17} /> {t('Habits')}
           </button>
         );
       default:
