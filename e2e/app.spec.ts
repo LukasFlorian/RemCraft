@@ -77,8 +77,13 @@ test('imports pasted RemNote text and creates an exam', async ({ page }) => {
 });
 
 test('search finds Rems', async ({ page }) => {
-  await page.keyboard.press('Control+k');
-  await page.getByPlaceholder(/Search Rems/).fill('mitochondria');
+  // Under load the shortcut can arrive before it is registered: press again until it opens.
+  const input = page.getByPlaceholder(/Search Rems/);
+  await expect(async () => {
+    if (!(await input.isVisible())) await page.keyboard.press('Control+k');
+    await expect(input).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 15_000 });
+  await input.fill('mitochondria');
   await expect(page.locator('.search-result').first()).toContainText('powerhouse');
   // The matched word is highlighted (CSS Custom Highlight API).
   await expect

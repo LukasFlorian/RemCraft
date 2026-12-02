@@ -47,7 +47,11 @@ test('Today shows the agenda; focus on a task and complete it from the bar', asy
 });
 
 test('a task added from a document shows there and is found by the search', async ({ page }) => {
-  await page.locator('.doc-row').filter({ has: page.locator('.icon-doc') }).first().click();
+  await page
+    .locator('.doc-row')
+    .filter({ has: page.locator('.icon-doc') })
+    .first()
+    .click();
   await expect(page).toHaveURL(/#\/rem\//);
   await page.getByRole('button', { name: 'Add a task for this document' }).click();
   const input = page.getByRole('textbox', { name: 'Task' });
@@ -64,5 +68,7 @@ test('a task added from a document shows there and is found by the search', asyn
   await page.getByTestId('search-task').first().click();
   await expect(page).toHaveURL(/tasks\/today\?task=/);
   await expect(page.getByRole('dialog', { name: 'Task' })).toBeVisible();
-  await expect(page.getByRole('dialog', { name: 'Task' }).locator('.task-detail-link')).toHaveCount(1);
+  await expect(page.getByRole('dialog', { name: 'Task' }).locator('.task-detail-link')).toHaveCount(
+    1,
+  );
 });
