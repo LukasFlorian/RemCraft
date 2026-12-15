@@ -76,8 +76,10 @@ function mul(m: number[], n: number[]): number[] {
 export const pdfJsEngine: PdfEngine = {
   async open(data) {
     const lib = await loadPdfJs();
-    const bytes = data instanceof Blob ? await data.arrayBuffer() : data;
-    const doc = await lib.getDocument({ data: new Uint8Array(bytes.slice(0)) }).promise;
+    // pdf.js takes over (transfers) the buffer: a buffer read from a Blob is
+    // ours alone, a caller's buffer is copied. Large decks are tens of MB.
+    const bytes = data instanceof Blob ? await data.arrayBuffer() : data.slice(0);
+    const doc = await lib.getDocument({ data: new Uint8Array(bytes) }).promise;
     const pages = new Map<number, Awaited<ReturnType<typeof doc.getPage>>>();
     const page = async (i: number) => {
       let p = pages.get(i);
@@ -111,24 +113,35 @@ export const pdfJsEngine: PdfEngine = {
         const ctx = canvas.getContext('2d')!;
         ctx.fillStyle = '#fff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        await p.render({ canvas, canvasContext: ctx, viewport }).promise;
+        try {
+          await p.render({ canvas, canvasContext: ctx, viewport }).promise;
+        } finally {
+          // Drops the page's cached drawing data (operator list, decoded
+          // images); otherwise every page ever shown stays in memory.
+          p.cleanup();
+        }
         return canvas;
       },
       async inkMask(i, width = 360) {
         const canvas = await self.render(i, width);
         const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
-        const mask = new Uint8Array(canvas.width * canvas.height);
+        const { width: w, height: h } = canvas;
+        // Frees the canvas memory now, not at the next GC (Safari limits it).
+        canvas.width = 0;
+        canvas.height = 0;
+        const mask = new Uint8Array(w * h);
         for (let k = 0; k < mask.length; k++) {
           const gray = 0.299 * data[k * 4]! + 0.587 * data[k * 4 + 1]! + 0.114 * data[k * 4 + 2]!;
           mask[k] = gray < 235 ? 1 : 0;
         }
-        return { w: canvas.width, h: canvas.height, data: mask };
+        return { w, h, data: mask };
       },
       async imageRects(i) {
         const lib = await loadPdfJs();
         const p = await page(i);
         const vp = p.getViewport({ scale: 1 });
         const ops = await p.getOperatorList();
+        p.cleanup();
         const stack: number[][] = [];
         let ctm = vp.transform as number[];
         const rects: number[][] = [];

@@ -1909,6 +1909,9 @@ export const DE: Record<string, string> = {
     'Kopfzeile auf ein anderes Widget ziehen: nahe einer Kante teilt es, die Mitte tauscht. Ränder ziehen ändert die Größe.',
   'All widgets are hidden.': 'Alle Widgets sind ausgeblendet.',
   'Smoother editing': 'Flüssigeres Bearbeiten',
+  'Large slide decks on phones': 'Große Foliensätze auf dem Handy',
+  'Slide decks with hundreds of slides no longer crash Safari and Firefox on the iPhone: slides are rendered only when they come into view, at the size they are shown, and memory is freed again.':
+    'Foliensätze mit Hunderten Folien bringen Safari und Firefox auf dem iPhone nicht mehr zum Absturz: Folien werden erst gerendert, wenn sie ins Bild kommen, nur so groß wie angezeigt, und der Speicher wird wieder freigegeben.',
   'Select several Rems by dragging: press inside a Rem and drag onto others - they get selected as whole blocks.':
     'Mehrere Rems durch Ziehen markieren: in einem Rem drücken und auf andere ziehen – sie werden als ganze Blöcke markiert.',
   'Copying selected Rems copies only those (nested Rems only if selected too); pasting goes right where the caret is, at its level.':

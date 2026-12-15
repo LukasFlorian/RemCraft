@@ -22,6 +22,15 @@ export interface Release {
 /** All releases, newest first. */
 export const RELEASES: Release[] = [
   {
+    id: '2026-12-15a',
+    title: t('Large slide decks on phones'),
+    items: [
+      t(
+        'Slide decks with hundreds of slides no longer crash Safari and Firefox on the iPhone: slides are rendered only when they come into view, at the size they are shown, and memory is freed again.',
+      ),
+    ],
+  },
+  {
     id: '2026-12-02b',
     title: t('Smoother editing'),
     items: [
