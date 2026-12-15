@@ -11,7 +11,7 @@
  * same at every size, on every device and in the handout.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react';
+import type { PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react';
 import { Copy, MessageSquareText, Sparkles, StickyNote, Trash2 } from 'lucide-react';
 import type { Rem, RemId, Stroke, TextBox, TextMark } from '@core/model/types';
 import { newId } from '@core/util/ids';
@@ -63,6 +63,28 @@ function fit(
   return { width, height, left: (w - width) / 2, top: (h - height) / 2 };
 }
 
+/**
+ * Whether an element is on or near the screen. Without IntersectionObserver
+ * (old browsers, tests) everything counts as visible.
+ *
+ * @param ref The element.
+ */
+function useNearViewport(ref: RefObject<HTMLElement | null>): boolean {
+  const supported = typeof IntersectionObserver !== 'undefined';
+  const [visible, setVisible] = useState(!supported);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !supported) return;
+    const io = new IntersectionObserver(
+      (entries) => setVisible(entries.some((e) => e.isIntersecting)),
+      { rootMargin: '400px' },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, supported]);
+  return visible;
+}
+
 /** The slide view. */
 export function SlideView({
   deckId,
@@ -79,7 +101,12 @@ export function SlideView({
   const hostRef = useRef<HTMLDivElement>(null);
   const [host, setHost] = useState({ w: 0, h: 0 });
   const [ratio, setRatio] = useState(16 / 9);
-  const url = useSlideImage(deckId, slide, Math.max(width, host.w));
+  const visible = useNearViewport(hostRef);
+  // Rendered as wide as shown (the hint only until the layout is known; fluid
+  // views are printed, so the hint stays a minimum there), and only near the
+  // viewport: a deck page lists hundreds of slides.
+  const shownWidth = fluid ? Math.max(width, host.w) : host.w || width;
+  const url = useSlideImage(deckId, slide, visible ? shownWidth : 0);
   const items = useSlideText(interactive ? deckId : null, slide);
   const ann = useSelector((s) => (slide ? s.getRecord('annotations', slide.id) : undefined));
 
@@ -136,13 +163,16 @@ export function SlideView({
               onTextAction={onTextAction}
             />
           )}
-          <InkLayer
-            strokes={ann?.strokes ?? []}
-            tool={interactive ? tool : 'select'}
-            color={color}
-            size={stage}
-            onChange={(strokes) => save({ strokes })}
-          />
+          {/* A full-size canvas per slide: only where something is drawn or can be. */}
+          {(interactive || (visible && Boolean(ann?.strokes.length))) && (
+            <InkLayer
+              strokes={ann?.strokes ?? []}
+              tool={interactive ? tool : 'select'}
+              color={color}
+              size={stage}
+              onChange={(strokes) => save({ strokes })}
+            />
+          )}
           <TextBoxesLayer
             boxes={ann?.boxes ?? []}
             tool={interactive ? tool : 'select'}

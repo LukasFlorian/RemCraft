@@ -93,7 +93,13 @@ function SharedSlideImage({
       }
       job = pdf
         .then((doc) => doc.render(page, width, box))
-        .then((canvas) => annotatedSlideImage(canvas.toDataURL('image/png'), annotations));
+        .then((canvas) => {
+          const png = canvas.toDataURL('image/png');
+          // Frees the canvas memory now, not at the next GC (Safari limits it).
+          canvas.width = 0;
+          canvas.height = 0;
+          return annotatedSlideImage(png, annotations);
+        });
       job.catch(() => slideImages.delete(key));
       slideImages.set(key, job);
     }

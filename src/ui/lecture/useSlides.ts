@@ -7,9 +7,13 @@ import type { Rem, RemId } from '@core/model/types';
 import type { PdfDoc, TextItem } from '@data/lecture/pdf';
 import { useApp, useSelector } from '../app/context';
 import { TITLE_VERSION } from '@data/services/lectures';
+import { SlideImageCache } from './slideImageCache';
 
-/** Rendered images by `src:page:box:width`. */
-const imageCache = new Map<string, Promise<string>>();
+/** Rendered images by `src:page:box:width` (bounded, see `slideImageCache.ts`). */
+const imageCache = new SlideImageCache();
+
+/** Widest rendering in device pixels (sharp on every screen, bounded memory). */
+const MAX_RENDER_WIDTH = 2400;
 
 /** Slide Rems of a deck (stable array between changes). */
 export function useDeckSlides(deckId: RemId | null): Rem[] {
@@ -55,7 +59,8 @@ export function useDeckPdf(deckId: RemId | null): { pdf: PdfDoc | null; error: s
  *
  * @param deckId Deck document.
  * @param slide Slide Rem.
- * @param width Target width in CSS pixels (rounded up to a step to reuse renders).
+ * @param width Displayed width in CSS pixels (rounded up to a step to reuse
+ *   renders); `0` renders nothing (e.g. while the slide is off screen).
  */
 export function useSlideImage(
   deckId: RemId | null,
@@ -67,32 +72,43 @@ export function useSlideImage(
   const [url, setUrl] = useState<string | null>(null);
   const page = slide?.slide?.page;
   const boxIdx = slide?.slide?.box ?? 0;
-  const step = Math.max(160, Math.ceil((width * (window.devicePixelRatio || 1)) / 160) * 160);
+  const step =
+    width > 0
+      ? Math.min(
+          MAX_RENDER_WIDTH,
+          Math.max(160, Math.ceil((width * (window.devicePixelRatio || 1)) / 160) * 160),
+        )
+      : 0;
   useEffect(() => {
-    if (!deckId || !deck || page === undefined) return;
+    if (!deckId || !deck || page === undefined || !step) {
+      setUrl(null);
+      return;
+    }
     const box = deck.boxes[boxIdx] ?? [0, 0, 1, 1];
     const key = `${deck.src}:${page}:${box.join(',')}:${step}`;
-    let job = imageCache.get(key);
-    if (!job) {
-      job = app.lectures
+    const { url: job, release } = imageCache.acquire(key, () =>
+      app.lectures
         .openDeck(deckId)
         .then((pdf) => pdf.render(page, step, box))
         .then(
           (canvas) =>
             new Promise<string>((resolve) =>
-              canvas.toBlob(
-                (b) => resolve(b ? URL.createObjectURL(b) : canvas.toDataURL()),
-                'image/png',
-              ),
+              canvas.toBlob((b) => {
+                const out = b ? URL.createObjectURL(b) : canvas.toDataURL();
+                // Frees the canvas memory now instead of at the next GC
+                // (Safari limits the total canvas memory of a page).
+                canvas.width = 0;
+                canvas.height = 0;
+                resolve(out);
+              }, 'image/png'),
             ),
-        );
-      job.catch(() => imageCache.delete(key));
-      imageCache.set(key, job);
-    }
+        ),
+    );
     let alive = true;
     void job.then((u) => alive && setUrl(u)).catch(() => undefined);
     return () => {
       alive = false;
+      release();
     };
   }, [app, deckId, deck, page, boxIdx, step]);
   return url;
